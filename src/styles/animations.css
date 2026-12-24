@@ -1,98 +1,215 @@
+/* ============================================================
+   Библиотека движения
+   Вход: --ease-out; праздник (очки, подиум, конфетти): --ease-spring.
+   Только transform/opacity, durations из токенов.
+   ============================================================ */
+
 @keyframes nyq-spin {
   to {
     transform: rotate(360deg);
   }
 }
 
-@keyframes nyq-garland-glow {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.55;
-  }
-}
-
 @keyframes nyq-twinkle {
   0%,
   100% {
-    opacity: 1;
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes nyq-spark {
+  0%,
+  100% {
+    opacity: 0.9;
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    opacity: 0.2;
+    transform: scale(0.55) rotate(35deg);
+  }
+}
+
+@keyframes nyq-aurora {
+  0% {
+    opacity: 0.65;
+    transform: translate3d(-4%, 0, 0) scale(1.05) rotate(-1.5deg);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translate3d(2%, -1.5%, 0) scale(1.12) rotate(1deg);
+  }
+  100% {
+    opacity: 0.7;
+    transform: translate3d(5%, 1%, 0) scale(1.06) rotate(2deg);
+  }
+}
+
+@keyframes nyq-moon-breathe {
+  0%,
+  100% {
+    opacity: 0.92;
     transform: scale(1);
   }
   50% {
-    opacity: 0.55;
+    opacity: 1;
+    transform: scale(1.035);
+  }
+}
+
+@keyframes nyq-bulb-wave {
+  0%,
+  100% {
+    opacity: 0.35;
     transform: scale(0.86);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes nyq-bulb-glass {
+  0%,
+  100% {
+    filter: brightness(0.86);
+  }
+  45% {
+    filter: brightness(1.22);
   }
 }
 
 @keyframes nyq-tree-sway {
   0%,
   100% {
-    transform: rotate(-1.2deg);
+    transform: rotate(-1.1deg);
   }
   50% {
-    transform: rotate(1.2deg);
+    transform: rotate(1.1deg);
   }
 }
 
-@keyframes nyq-star-pulse {
+@keyframes nyq-star-rays {
   0%,
   100% {
-    opacity: 1;
-    transform: scale(1) rotate(-4deg);
+    opacity: 0.85;
+    transform: scale(0.94) rotate(-4deg);
   }
   50% {
-    opacity: 0.85;
-    transform: scale(1.12) rotate(4deg);
+    opacity: 1;
+    transform: scale(1.08) rotate(4deg);
   }
 }
 
-@keyframes nyq-pop {
-  0% {
-    opacity: 0;
-    transform: scale(0.82) translateY(8px);
-  }
+@keyframes nyq-bauble-sway {
+  0%,
   100% {
-    opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: rotate(-4.5deg);
+  }
+  50% {
+    transform: rotate(4.5deg);
   }
 }
 
-@keyframes nyq-slide-up {
-  0% {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
+@keyframes nyq-flake-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
-@keyframes nyq-slide-down {
+/* ---------- Входы ---------- */
+
+@keyframes nyq-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes nyq-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nyq-pop-in {
   0% {
     opacity: 0;
-    transform: translateY(-14px);
+    transform: translate3d(0, 10px, 0) scale(0.86);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
+
+@keyframes nyq-drop-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nyq-option-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nyq-slide-left {
+  from {
+    opacity: 0;
+    transform: translate3d(22px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ---------- Игровые состояния ---------- */
 
 @keyframes nyq-count-pop {
   0% {
     opacity: 0;
-    transform: scale(1.7);
+    transform: scale(1.75);
   }
-  60% {
+  55% {
     opacity: 1;
-    transform: scale(0.92);
+    transform: scale(0.93);
   }
   100% {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+@keyframes nyq-ring-ping {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.85);
   }
 }
 
@@ -100,8 +217,33 @@
   0% {
     transform: scale(1);
   }
-  40% {
-    transform: scale(1.14);
+  45% {
+    transform: scale(1.13);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes nyq-tick-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes nyq-correct-pop {
+  0% {
+    transform: scale(0.94);
+  }
+  50% {
+    transform: scale(1.055);
   }
   100% {
     transform: scale(1);
@@ -109,67 +251,29 @@
 }
 
 @keyframes nyq-correct-glow {
-  0% {
-    transform: scale(1);
-  }
-  40% {
-    transform: scale(1.04);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-@keyframes nyq-board-in {
-  0% {
-    opacity: 0;
-    transform: translateX(-18px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes nyq-podium-rise {
-  0% {
-    opacity: 0;
-    transform: translateY(46px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes nyq-crown {
   0%,
   100% {
-    transform: translateY(0) rotate(-6deg);
+    box-shadow:
+      0 0 0 4px var(--gold-300),
+      0 6px 0 var(--cocoa-900),
+      0 0 42px rgba(242, 193, 78, 0.5);
   }
   50% {
-    transform: translateY(-8px) rotate(6deg);
+    box-shadow:
+      0 0 0 5px var(--gold-200),
+      0 6px 0 var(--cocoa-900),
+      0 0 68px rgba(255, 217, 122, 0.8);
   }
 }
 
-@keyframes nyq-avatar-bob {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-3deg);
-  }
-  50% {
-    transform: translateY(-8px) rotate(3deg);
-  }
-}
-
-@keyframes nyq-result-in {
-  0% {
-    opacity: 0;
-    transform: translateY(22px) scale(0.94);
-  }
-  100% {
+@keyframes nyq-dim-out {
+  from {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: scale(1);
+  }
+  to {
+    opacity: 0.34;
+    transform: scale(0.975) rotate(-0.6deg);
   }
 }
 
@@ -178,9 +282,9 @@
     opacity: 0;
     transform: scale(0.4);
   }
-  70% {
+  68% {
     opacity: 1;
-    transform: scale(1.08);
+    transform: scale(1.1);
   }
   100% {
     opacity: 1;
@@ -194,10 +298,10 @@
     transform: translateX(0);
   }
   20% {
-    transform: translateX(-9px);
+    transform: translateX(-10px);
   }
   40% {
-    transform: translateX(8px);
+    transform: translateX(9px);
   }
   60% {
     transform: translateX(-6px);
@@ -209,10 +313,162 @@
 
 @keyframes nyq-flash {
   0% {
-    background-color: rgba(242, 193, 78, 0.22);
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
   }
   100% {
-    background-color: transparent;
+    opacity: 0;
+  }
+}
+
+@keyframes nyq-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(var(--bar-to, 1));
+  }
+}
+
+@keyframes nyq-board-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nyq-score-up {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nyq-podium-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 70px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes nyq-crown-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -34px, 0) rotate(-16deg) scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes nyq-crown-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-5deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(5deg);
+  }
+}
+
+@keyframes nyq-beam {
+  0%,
+  100% {
+    opacity: 0.32;
+    transform: rotate(-6deg);
+  }
+  50% {
+    opacity: 0.6;
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes nyq-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes nyq-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(3deg);
+  }
+}
+
+@keyframes nyq-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes nyq-shine {
+  0% {
+    background-position: -160% 0;
+  }
+  55%,
+  100% {
+    background-position: 260% 0;
+  }
+}
+
+@keyframes nyq-pulse-ready {
+  0%,
+  100% {
+    box-shadow:
+      0 5px 0 var(--cocoa-900),
+      0 0 0 0 rgba(242, 193, 78, 0.55);
+  }
+  50% {
+    box-shadow:
+      0 5px 0 var(--cocoa-900),
+      0 0 0 10px rgba(242, 193, 78, 0);
+  }
+}
+
+@keyframes nyq-timer-low {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes nyq-ripple {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
   }
 }
 
@@ -226,11 +482,23 @@
   }
 }
 
-@keyframes nyq-shine {
+@keyframes nyq-loading-dot {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes nyq-shimmer-bg {
   0% {
-    background-position: -140% 0;
+    background-position: 0% 50%;
   }
   100% {
-    background-position: 240% 0;
+    background-position: 200% 50%;
   }
 }

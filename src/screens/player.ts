@@ -395,7 +395,7 @@ export function mountPlayer(root: HTMLElement, params: URLSearchParams): () => v
       <div class="nyq-poptions nyq-poptions--${q.options.length}" id="poptions">
         ${q.options
           .map(
-            (opt, i) => `<button type="button" class="nyq-poption nyq-poption--${i}" data-action="answer" data-option="${i}">
+            (opt, i) => `<button type="button" class="nyq-poption nyq-poption--${i}" data-action="answer" data-option="${i}" style="--i:${i}">
               <span class="nyq-poption__shape">${shapeSvg(i, 'nyq-poption__glyph')}</span>
               <span class="nyq-poption__text">${esc(opt)}</span>
             </button>`,
@@ -409,7 +409,7 @@ export function mountPlayer(root: HTMLElement, params: URLSearchParams): () => v
       if (state.step !== 'question') return;
       const left = state.question ? clamp(state.question.endsAt - Date.now(), 0, limitMs) : 0;
       const fill = root.querySelector<HTMLElement>('#p-timer-fill');
-      if (fill) fill.style.width = `${(left / limitMs) * 100}%`;
+      if (fill) fill.style.transform = `scaleX(${(left / limitMs).toFixed(4)})`;
       const timer = root.querySelector<HTMLElement>('.nyq-ptimer');
       if (timer) timer.classList.toggle('is-low', left <= 5000);
       const sec = Math.ceil(left / 1000);

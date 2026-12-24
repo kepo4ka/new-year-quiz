@@ -9,6 +9,12 @@ html {
   text-size-adjust: 100%;
 }
 
+:root {
+  --chrome-top: calc(var(--garland-h) * 1.25 + var(--sp-3));
+  --chrome-bottom: calc(var(--knit-bottom) + var(--sp-5));
+  --screen-h: calc(100dvh - var(--chrome-top) - var(--chrome-bottom));
+}
+
 body {
   margin: 0;
   min-height: 100dvh;
@@ -17,13 +23,7 @@ body {
   line-height: 1.5;
   font-weight: 500;
   color: var(--ink);
-  background-color: var(--pine-800);
-  background-image:
-    radial-gradient(1100px 560px at 50% -8%, rgba(242, 193, 78, 0.12), transparent 62%),
-    radial-gradient(900px 520px at 105% 105%, rgba(192, 57, 43, 0.2), transparent 60%),
-    radial-gradient(760px 460px at -5% 85%, rgba(29, 107, 80, 0.35), transparent 62%),
-    linear-gradient(180deg, var(--pine-800) 0%, var(--pine-700) 32%, var(--pine-900) 100%);
-  background-attachment: fixed;
+  background: linear-gradient(180deg, var(--night-900) 0%, var(--night-700) 42%, var(--pine-900) 100%) fixed;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   overflow-x: hidden;
@@ -71,7 +71,9 @@ code {
   border-radius: 4px;
 }
 
-/* ---------- Декор: гирлянда, снег, свитер-фон ---------- */
+/* ============================================================
+   Фоновая сцена «ночная ярмарка»
+   ============================================================ */
 
 .nyq-decor {
   position: fixed;
@@ -81,6 +83,169 @@ code {
   overflow: hidden;
 }
 
+.nyq-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 70% at 50% 108%, rgba(23, 105, 76, 0.5) 0%, rgba(23, 105, 76, 0) 60%),
+    linear-gradient(180deg, #03101a 0%, #05192a 16%, #072736 36%, #0a3540 54%, #0b3626 78%, #051a12 100%);
+}
+
+.nyq-scene__aurora {
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  top: -14%;
+  height: 76%;
+  background:
+    radial-gradient(46% 38% at 24% 26%, rgba(126, 232, 199, 0.2), transparent 70%),
+    radial-gradient(40% 32% at 72% 18%, rgba(140, 199, 240, 0.17), transparent 70%),
+    radial-gradient(34% 28% at 52% 40%, rgba(242, 193, 78, 0.09), transparent 70%),
+    radial-gradient(30% 30% at 88% 46%, rgba(190, 140, 240, 0.09), transparent 70%);
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+  animation: nyq-aurora 28s var(--ease-in-out) infinite alternate;
+}
+
+.nyq-scene__stars {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 62%;
+  fill: var(--cream-100);
+}
+
+.nyq-star {
+  animation: nyq-twinkle var(--t, 3.6s) var(--ease-in-out) var(--d, 0s) infinite;
+}
+
+.nyq-star--spark {
+  fill: var(--gold-200);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nyq-spark var(--t, 4s) var(--ease-in-out) var(--d, 0s) infinite;
+}
+
+.nyq-scene__moon {
+  position: absolute;
+  right: 5%;
+  top: 24%;
+  width: clamp(56px, 6vw, 86px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #fffdf5 0%, #ffe9b0 62%, #f2c14e 100%);
+  box-shadow:
+    0 0 0 10px rgba(255, 233, 176, 0.07),
+    0 0 52px 16px rgba(255, 233, 176, 0.18),
+    0 0 120px 36px rgba(255, 233, 176, 0.08);
+  animation: nyq-moon-breathe 9s var(--ease-in-out) infinite;
+}
+
+.nyq-scene__hills {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--knit-bottom);
+  width: 100%;
+  height: clamp(180px, 34vh, 420px);
+  display: block;
+}
+
+.nyq-scene__forest {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--knit-bottom) - 4px);
+  width: 100%;
+  height: clamp(120px, 20vh, 230px);
+  display: block;
+}
+
+.nyq-forest--far {
+  color: #072a26;
+  opacity: 0.82;
+}
+
+.nyq-forest--near {
+  color: #041a13;
+}
+
+.nyq-house {
+  color: #051d15;
+}
+
+.nyq-house__win {
+  fill: var(--gold-400);
+  filter: drop-shadow(0 0 4px rgba(242, 193, 78, 0.85));
+}
+
+.nyq-scene__light {
+  fill: var(--gold-300);
+  filter: drop-shadow(0 0 5px rgba(255, 217, 122, 0.95));
+  animation: nyq-twinkle 3.2s var(--ease-in-out) var(--d, 0s) infinite;
+}
+
+.nyq-scene__drift {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--knit-bottom);
+  height: clamp(26px, 4vw, 48px);
+  background:
+    radial-gradient(60% 100% at 18% 100%, rgba(221, 240, 255, 0.16), transparent 70%),
+    radial-gradient(50% 100% at 62% 100%, rgba(221, 240, 255, 0.14), transparent 70%),
+    radial-gradient(46% 100% at 90% 100%, rgba(221, 240, 255, 0.12), transparent 70%);
+}
+
+/* Вязаные бордюры: сверху узкая тесьма, снизу fair-isle полоса */
+.nyq-scene__knit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+}
+
+.nyq-scene__knit--top {
+  top: 0;
+  height: var(--knit-top);
+  background-color: var(--pine-700);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='20' viewBox='0 0 48 20'%3E%3Cpath d='M0 15 L8 6 L16 15 L24 6 L32 15 L40 6 L48 15' fill='none' stroke='%23fff8ea' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' opacity='.5'/%3E%3C/svg%3E");
+  border-bottom: 2px solid rgba(32, 18, 10, 0.85);
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.35),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.22);
+}
+
+.nyq-scene__knit--bottom {
+  bottom: 0;
+  height: var(--knit-bottom);
+  background-color: var(--cranberry-700);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='48' viewBox='0 0 96 48'%3E%3Cg fill='none' stroke='%23fff8ea' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' opacity='.75'%3E%3Cpath d='M0 9 H96' stroke-dasharray='1.5 9'/%3E%3Cpath d='M0 40 H96' stroke-dasharray='1.5 9'/%3E%3Cpath d='M0 24 L12 14 L24 24 L36 14 L48 24 L60 14 L72 24 L84 14 L96 24'/%3E%3C/g%3E%3Cg fill='%23f2c14e' opacity='.9'%3E%3Cpath d='M12 33 l6 -6 6 6 -6 6 z'/%3E%3Cpath d='M60 33 l6 -6 6 6 -6 6 z'/%3E%3C/g%3E%3Cg fill='%23fff8ea' opacity='.85'%3E%3Ccircle cx='48' cy='33' r='2.4'/%3E%3Ccircle cx='0' cy='33' r='2.4'/%3E%3Ccircle cx='96' cy='33' r='2.4'/%3E%3Ccircle cx='84' cy='18' r='1.6'/%3E%3Ccircle cx='36' cy='18' r='1.6'/%3E%3C/g%3E%3C/svg%3E");
+  border-top: 2px solid rgba(32, 18, 10, 0.9);
+  box-shadow:
+    0 -8px 22px rgba(0, 0, 0, 0.4),
+    inset 0 3px 0 rgba(255, 248, 234, 0.22),
+    inset 0 -8px 0 rgba(0, 0, 0, 0.18);
+}
+
+.nyq-scene__grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.055;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.nyq-scene__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 95% at 50% 42%, transparent 52%, rgba(2, 8, 14, 0.5) 100%);
+  box-shadow: inset 0 0 140px rgba(2, 8, 14, 0.55);
+}
+
+/* Гирлянда */
 .nyq-decor__garland {
   position: absolute;
   top: 0;
@@ -95,10 +260,22 @@ code {
   height: 100%;
 }
 
-.nyq-garland__bulb {
-  animation: nyq-garland-glow 2.8s ease-in-out infinite;
+.nyq-bulb__halo {
   transform-box: fill-box;
   transform-origin: center;
+  animation: nyq-bulb-wave 4.4s var(--ease-in-out) var(--d, 0s) infinite;
+}
+
+.nyq-bulb__glass {
+  animation: nyq-bulb-glass 4.4s var(--ease-in-out) var(--d, 0s) infinite;
+}
+
+.nyq-garland-star {
+  fill: var(--gold-300);
+  opacity: 0.85;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nyq-spark 4s var(--ease-in-out) var(--d, 0s) infinite;
 }
 
 .nyq-decor__snow {
@@ -107,23 +284,9 @@ code {
   display: block;
 }
 
-/* Узор «свитер» полосой внизу экрана */
-.nyq-decor::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: clamp(46px, 7vw, 86px);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='48' viewBox='0 0 64 48'%3E%3Cg fill='none' stroke='%23fff8ea' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' opacity='.16'%3E%3Cpath d='M0 24 L16 8 L32 24 L48 8 L64 24'/%3E%3Cpath d='M0 44 L16 28 L32 44 L48 28 L64 44'/%3E%3Cpath d='M0 4 L16 20 L32 4 L48 20 L64 4'/%3E%3C/g%3E%3Cg fill='%23f2c14e' opacity='.22'%3E%3Ccircle cx='16' cy='12' r='2.4'/%3E%3Ccircle cx='48' cy='12' r='2.4'/%3E%3Ccircle cx='32' cy='32' r='2.4'/%3E%3C/g%3E%3C/svg%3E");
-  background-repeat: repeat-x;
-  background-size: auto 100%;
-  opacity: 0.9;
-  mask-image: linear-gradient(180deg, transparent, #000 45%);
-  -webkit-mask-image: linear-gradient(180deg, transparent, #000 45%);
-}
-
-/* ---------- Оболочка ---------- */
+/* ============================================================
+   Оболочка
+   ============================================================ */
 
 #app {
   min-height: 100dvh;
@@ -136,7 +299,7 @@ code {
   max-width: 1240px;
   margin: 0 auto;
   min-height: 100dvh;
-  padding: calc(var(--garland-h) * 0.9) clamp(1rem, 3.5vw, 2.5rem) calc(clamp(46px, 7vw, 86px) + var(--sp-5));
+  padding: var(--chrome-top) clamp(1rem, 3.5vw, 2.5rem) var(--chrome-bottom);
 }
 
 .nyq-screen--play {
@@ -149,8 +312,8 @@ code {
 
 .nyq-mute {
   position: fixed;
-  top: max(0.4rem, env(safe-area-inset-top));
-  right: max(0.6rem, env(safe-area-inset-right));
+  top: max(0.35rem, env(safe-area-inset-top));
+  right: max(0.55rem, env(safe-area-inset-right));
   z-index: 40;
   width: 44px;
   height: 44px;
@@ -158,19 +321,21 @@ code {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  border: 2px solid rgba(255, 248, 234, 0.32);
-  background: rgba(4, 18, 12, 0.62);
+  border: 2px solid rgba(255, 248, 234, 0.3);
+  background: rgba(3, 16, 26, 0.68);
   color: var(--cream-100);
   font-size: 1.15rem;
   line-height: 1;
   cursor: pointer;
   backdrop-filter: blur(6px);
-  transition: transform var(--dur-1) var(--ease-out), background var(--dur-1);
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) linear;
 }
 
 .nyq-mute:hover {
   transform: scale(1.06);
-  background: rgba(4, 18, 12, 0.8);
+  background: rgba(3, 16, 26, 0.86);
 }
 
 .nyq-mute:focus-visible {
@@ -182,12 +347,14 @@ code {
   opacity: 0.72;
 }
 
-/* ---------- Типографика ---------- */
+/* ============================================================
+   Типографика
+   ============================================================ */
 
 .nyq-kicker {
   font-size: 0.8125rem;
   font-weight: 800;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--gold-300);
 }
@@ -202,7 +369,9 @@ code {
   text-decoration: underline;
   text-decoration-color: rgba(255, 248, 234, 0.4);
   text-underline-offset: 0.22em;
-  transition: color var(--dur-1), text-decoration-color var(--dur-1);
+  transition:
+    color var(--dur-fast) linear,
+    text-decoration-color var(--dur-fast) linear;
 }
 
 .nyq-link:hover {
@@ -244,9 +413,13 @@ code {
   white-space: nowrap;
 }
 
-/* ---------- Кнопки ---------- */
+/* ============================================================
+   Кнопки
+   ============================================================ */
 
 .nyq-btn {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -264,22 +437,42 @@ code {
   line-height: 1.15;
   text-align: center;
   text-decoration: none;
-  box-shadow: 0 5px 0 var(--cocoa-900);
+  box-shadow:
+    0 5px 0 var(--cocoa-900),
+    0 14px 22px -12px rgba(0, 0, 0, 0.55);
   cursor: pointer;
   user-select: none;
   transition:
-    transform var(--dur-1) var(--ease-out),
-    box-shadow var(--dur-1) var(--ease-out),
-    filter var(--dur-1);
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    filter var(--dur-fast) linear;
+}
+
+.nyq-btn::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, 0.34) 48%, transparent 62%);
+  transform: translateX(-130%);
+  transition: transform 620ms var(--ease-out);
+  pointer-events: none;
 }
 
 .nyq-btn:hover:not(:disabled) {
-  filter: brightness(1.08);
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+.nyq-btn:hover:not(:disabled)::after {
+  transform: translateX(130%);
 }
 
 .nyq-btn:active:not(:disabled) {
-  transform: translateY(4px);
-  box-shadow: 0 1px 0 var(--cocoa-900);
+  transform: translateY(3px);
+  box-shadow:
+    0 2px 0 var(--cocoa-900),
+    0 6px 10px -8px rgba(0, 0, 0, 0.5);
+  transition-duration: var(--dur-fast);
 }
 
 .nyq-btn:focus-visible {
@@ -290,6 +483,7 @@ code {
 .nyq-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+  filter: saturate(0.6);
 }
 
 .nyq-btn--primary {
@@ -309,6 +503,15 @@ code {
   box-shadow: none;
 }
 
+.nyq-btn--ghost::after {
+  display: none;
+}
+
+.nyq-btn--ghost:hover:not(:disabled) {
+  background: rgba(255, 248, 234, 0.08);
+  transform: none;
+}
+
 .nyq-btn--ghost:active:not(:disabled) {
   transform: translateY(2px);
   box-shadow: none;
@@ -326,21 +529,23 @@ code {
   border-radius: var(--r-3);
 }
 
-/* ---------- Карточки ---------- */
+.nyq-btn--xl::after {
+  display: block;
+}
+
+/* ============================================================
+   Карточки, поля, мелочи
+   ============================================================ */
 
 .nyq-card {
   position: relative;
-  background: var(--cream-100);
+  background: linear-gradient(180deg, var(--cream-50) 0%, var(--cream-100) 100%);
   color: var(--ink-inverse);
   border: 3px solid var(--cocoa-900);
   border-radius: var(--r-3);
-  box-shadow:
-    inset 0 0 0 2px rgba(59, 36, 23, 0.1),
-    0 8px 0 rgba(0, 0, 0, 0.36);
+  box-shadow: var(--shadow-card);
   padding: clamp(1.1rem, 2.6vw, 2rem);
 }
-
-/* ---------- Поля и формы ---------- */
 
 .nyq-field {
   display: flex;
@@ -372,6 +577,9 @@ code {
   background: var(--cream-50);
   border: 2px solid var(--cocoa-700);
   border-radius: var(--r-1);
+  transition:
+    border-color var(--dur-fast) linear,
+    box-shadow var(--dur-fast) var(--ease-out);
 }
 
 .nyq-input::placeholder {
@@ -380,8 +588,9 @@ code {
 }
 
 .nyq-input:focus-visible {
-  outline: 3px solid var(--gold-500);
-  outline-offset: 1px;
+  outline: none;
+  border-color: var(--cocoa-900);
+  box-shadow: 0 0 0 3px var(--gold-400);
 }
 
 .nyq-input--area {
@@ -411,8 +620,6 @@ code {
   font-size: 0.9375rem;
   font-weight: 700;
 }
-
-/* ---------- Мелочи ---------- */
 
 .nyq-chip {
   display: inline-flex;
@@ -505,19 +712,19 @@ code {
 .nyq-toast {
   position: fixed;
   left: 50%;
-  bottom: calc(clamp(46px, 7vw, 86px) + var(--sp-4));
+  bottom: calc(var(--knit-bottom) + var(--sp-4));
   transform: translateX(-50%);
   z-index: 60;
   max-width: min(92vw, 460px);
   padding: 0.75rem 1.1rem;
   border-radius: var(--r-2);
   border: 2px solid var(--gold-400);
-  background: rgba(4, 18, 12, 0.94);
+  background: rgba(3, 16, 26, 0.95);
   color: var(--cream-50);
   font-weight: 700;
   font-size: 0.9375rem;
   box-shadow: var(--shadow-lift);
-  animation: nyq-slide-up 0.28s var(--ease-out) both;
+  animation: nyq-rise var(--dur-med) var(--ease-out) both;
 }
 
 .nyq-toast--err {

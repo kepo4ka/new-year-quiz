@@ -10,6 +10,7 @@ import { mountHost } from './screens/host';
 import { mountPlayer } from './screens/player';
 import { mountSolo } from './screens/solo';
 import { garlandSvg } from './ui/garland';
+import { sceneHtml } from './ui/scene';
 
 type ScreenMount = (root: HTMLElement, params: URLSearchParams) => (() => void) | void;
 
@@ -18,6 +19,7 @@ if (!app) throw new Error('Не найден контейнер #app');
 
 app.innerHTML = `
   <div class="nyq-decor" aria-hidden="true">
+    ${sceneHtml()}
     <div class="nyq-decor__garland">${garlandSvg(5)}</div>
     <canvas class="nyq-decor__snow" id="snow"></canvas>
   </div>

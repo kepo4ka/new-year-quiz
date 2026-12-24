@@ -126,7 +126,7 @@ export function mountSolo(root: HTMLElement, params: URLSearchParams): () => voi
                 cls.push(i === q.correct ? 'is-correct' : 'is-dim');
                 if (state.chosen === i) cls.push('is-chosen');
               }
-              return `<div class="${cls.join(' ')}" ${mode === 'question' ? `data-action="answer" data-option="${i}" role="button" tabindex="0"` : ''}>
+              return `<div class="${cls.join(' ')}" style="--i:${i}" ${mode === 'question' ? `data-action="answer" data-option="${i}" role="button" tabindex="0"` : ''}>
                 <span class="nyq-option__shape">${shapeSvg(i, 'nyq-option__glyph')}</span>
                 <span class="nyq-option__text">${esc(opt)}</span>
               </div>`;

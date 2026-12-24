@@ -1,5 +1,5 @@
 import { loadBank, playableQuestions } from '../core/bank';
-import { burstAt, celebrate, sideCannons } from '../core/confetti';
+import { burstAt, celebrate, fireworks, sideCannons, starBurst } from '../core/confetti';
 import { pointsFor, rankPlayers } from '../core/scoring';
 import { shuffleQuestion, toPublicQuestion } from '../core/questions';
 import { makeRoomCode } from '../core/room-code';
@@ -26,6 +26,9 @@ import { shapeSvg } from '../ui/shapes';
 const MAX_PLAYERS = 40;
 const COUNTDOWN_MS = 2400;
 const RING_C = 2 * Math.PI * 42;
+/** Автопереход: раскрытие -> табло -> следующий вопрос. Кнопки остаются для досрочного перехода. */
+const AUTO_REVEAL_MS = 8000;
+const AUTO_BOARD_MS = 7000;
 
 type HostPhase = 'setup' | 'lobby' | 'countdown' | 'question' | 'reveal' | 'leaderboard' | 'podium' | 'error';
 
@@ -47,7 +50,13 @@ export function mountHost(root: HTMLElement): () => void {
     timer: null as ReturnType<typeof setTimeout> | null,
     tickAt: 99,
     scores: [] as ScoreRow[],
+    prevRanks: new Map<string, number>(),
+    prevScores: new Map<string, number>(),
+    autoTimer: null as ReturnType<typeof setTimeout> | null,
+    autoLabelTimer: null as number | null,
+    countRaf: 0,
     stopCelebrate: null as null | (() => void),
+    stopFireworks: null as null | (() => void),
     lobbySignature: '',
     seenIds: new Set<string>(),
     leaving: false,
@@ -61,6 +70,46 @@ export function mountHost(root: HTMLElement): () => void {
       clearTimeout(state.timer);
       state.timer = null;
     }
+    clearAuto();
+    if (state.countRaf) {
+      cancelAnimationFrame(state.countRaf);
+      state.countRaf = 0;
+    }
+  }
+
+  function clearAuto(): void {
+    if (state.autoTimer) {
+      clearTimeout(state.autoTimer);
+      state.autoTimer = null;
+    }
+    if (state.autoLabelTimer !== null) {
+      window.clearInterval(state.autoLabelTimer);
+      state.autoLabelTimer = null;
+    }
+  }
+
+  /** Автопереход по таймеру: подпись с секундами и полоса прогресса; кнопка работает и раньше. */
+  function scheduleAuto(ms: number, run: () => void): void {
+    clearAuto();
+    const startedAt = Date.now();
+    state.autoTimer = setTimeout(() => {
+      state.autoTimer = null;
+      clearAuto();
+      run();
+    }, ms);
+    const sync = () => {
+      const el = root.querySelector<HTMLElement>('[data-auto-label]');
+      if (el) el.textContent = String(Math.max(0, Math.ceil((ms - (Date.now() - startedAt)) / 1000)));
+    };
+    sync();
+    state.autoLabelTimer = window.setInterval(sync, 200);
+  }
+
+  function stopFx(): void {
+    state.stopCelebrate?.();
+    state.stopFireworks?.();
+    state.stopCelebrate = null;
+    state.stopFireworks = null;
   }
 
   function send(event: string, payload: object, to?: string): void {
@@ -244,14 +293,17 @@ export function mountHost(root: HTMLElement): () => void {
     clearTimers();
     state.phase = 'lobby';
     const link = joinLink(state.code);
-    const codeSpaced = `${state.code.slice(0, 3)} ${state.code.slice(3)}`;
+    const codeHtml = state.code
+      .split('')
+      .map((d, i) => `<span style="--i:${i}">${d}</span>`)
+      .join('');
     root.innerHTML = `<section class="nyq-host nyq-host--lobby">
       ${topbar()}
       <div class="nyq-lobby">
         <div class="nyq-lobby__join nyq-card">
           <p class="nyq-kicker">Подключайтесь</p>
           <h2 class="nyq-lobby__label">Код комнаты</h2>
-          <p class="nyq-lobby__code" aria-label="Код комнаты">${codeSpaced}</p>
+          <p class="nyq-lobby__code" aria-label="Код комнаты ${state.code}">${codeHtml}</p>
           <div class="nyq-lobby__qr">${qrSvg(link, 6, 2)}</div>
           <p class="nyq-lobby__hint">Наведите камеру телефона на QR или введите код на этом же сайте</p>
           <button class="nyq-btn nyq-btn--ghost" data-action="copy-link">Скопировать ссылку на вход</button>
@@ -262,7 +314,7 @@ export function mountHost(root: HTMLElement): () => void {
             <span class="nyq-muted">до ${MAX_PLAYERS} гостей</span>
           </div>
           <ul class="nyq-players" id="lobby-players">${playersListHtml()}</ul>
-          <button class="nyq-btn nyq-btn--gold nyq-btn--xl" data-action="start" id="start-btn" ${state.players.size ? '' : 'disabled'}>Начать игру →</button>
+          <button class="nyq-btn nyq-btn--gold nyq-btn--xl${state.players.size ? ' nyq-btn--ready' : ''}" data-action="start" id="start-btn" ${state.players.size ? '' : 'disabled'}>Начать игру →</button>
         </div>
       </div>
     </section>`;
@@ -283,7 +335,10 @@ export function mountHost(root: HTMLElement): () => void {
       const count = root.querySelector<HTMLElement>('#lobby-count');
       if (count) count.textContent = String(state.players.size);
       const start = root.querySelector<HTMLButtonElement>('#start-btn');
-      if (start) start.disabled = state.players.size === 0;
+      if (start) {
+        start.disabled = state.players.size === 0;
+        start.classList.toggle('nyq-btn--ready', state.players.size > 0);
+      }
       const seen = new Set(state.players.keys());
       state.seenIds = seen;
     }
@@ -402,13 +457,13 @@ export function mountHost(root: HTMLElement): () => void {
     if (opts.state === 'correct') cls.push('is-correct');
     if (opts.state === 'dim') cls.push('is-dim');
     const showMeter = opts.max !== undefined;
-    const pct = showMeter && opts.max ? Math.round(((opts.count ?? 0) / opts.max) * 100) : 0;
-    return `<div class="${cls.join(' ')}" data-answer="${index}">
+    const frac = showMeter && opts.max ? Math.min(1, (opts.count ?? 0) / opts.max) : 0;
+    return `<div class="${cls.join(' ')}" data-answer="${index}" style="--i:${index}">
       <span class="nyq-option__shape">${shapeSvg(index, 'nyq-option__glyph')}</span>
       <span class="nyq-option__text">${esc(text)}</span>
       ${
         showMeter
-          ? `<b class="nyq-option__count">${opts.count ?? 0}</b><span class="nyq-option__meter"><span class="nyq-option__bar" style="--w:${pct}%"></span></span>`
+          ? `<b class="nyq-option__count">${opts.count ?? 0}</b><span class="nyq-option__meter"><span class="nyq-option__bar" style="--w:${frac.toFixed(3)}"></span></span>`
           : ''
       }
     </div>`;
@@ -555,6 +610,12 @@ export function mountHost(root: HTMLElement): () => void {
     const q = state.questions[state.index];
     if (!q) return;
     state.phase = 'question';
+    state.prevRanks.clear();
+    state.prevScores.clear();
+    for (const row of rankPlayers(roster())) {
+      state.prevRanks.set(row.id, row.rank);
+      state.prevScores.set(row.id, row.score);
+    }
     state.answers.clear();
     state.deltas.clear();
     state.questionStart = Date.now();
@@ -605,6 +666,7 @@ export function mountHost(root: HTMLElement): () => void {
     } satisfies RevealMsg);
     sounds.correct();
     burstAt(0.5, 0.35, 0.7);
+    starBurst(0.5, 0.32, 1);
   }
 
   function renderReveal(q: Question, counts: number[]): void {
@@ -643,23 +705,59 @@ export function mountHost(root: HTMLElement): () => void {
             ${q.media.credit ? `<p class="nyq-revealbar__credit">${esc(q.media.credit)}</p>` : ''}
             <p class="nyq-revealbar__stat">Ответили ${got} из ${total}</p>
           </div>
-          <button class="nyq-btn nyq-btn--gold nyq-btn--xl" data-action="to-leaderboard">Табло →</button>
+          <div class="nyq-next">
+            <button class="nyq-btn nyq-btn--gold nyq-btn--xl" data-action="to-leaderboard">Табло →</button>
+            <p class="nyq-next__hint">Автопереход через <b data-auto-label>${Math.ceil(AUTO_REVEAL_MS / 1000)}</b> с</p>
+            <span class="nyq-next__track"><span class="nyq-next__fill" style="--auto-ms:${AUTO_REVEAL_MS}ms"></span></span>
+          </div>
         </div>
       </div>
     </section>`;
+    scheduleAuto(AUTO_REVEAL_MS, () => renderLeaderboard());
   }
 
   /* ---------- табло ---------- */
 
-  function boardRowHtml(row: ScoreRow, idx: number): string {
+  function boardRowHtml(row: ScoreRow, idx: number, maxScore: number): string {
     const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : String(row.rank);
-    return `<li class="nyq-board__row${idx < 3 ? ' nyq-board__row--top' : ''}" style="--i:${idx}">
+    const prev = state.prevRanks.get(row.id);
+    let move = '';
+    if (prev !== undefined && prev > row.rank) {
+      move = `<span class="nyq-board__move nyq-board__move--up" title="Поднялся на ${prev - row.rank}">▲${prev - row.rank}</span>`;
+    } else if (prev !== undefined && prev < row.rank) {
+      move = `<span class="nyq-board__move nyq-board__move--down" title="Опустился на ${row.rank - prev}">▼${row.rank - prev}</span>`;
+    }
+    const fill = maxScore > 0 ? Math.max(0.06, row.score / maxScore) : 0;
+    return `<li class="nyq-board__row${idx < 3 ? ' nyq-board__row--top' : ''}" style="--i:${idx};--fill:${fill.toFixed(3)}">
+      <span class="nyq-board__fill" aria-hidden="true"></span>
       <span class="nyq-board__rank">${medal}</span>
       <span class="nyq-board__avatar" aria-hidden="true">${esc(row.avatar)}</span>
-      <span class="nyq-board__name">${esc(row.nickname)}</span>
+      <span class="nyq-board__name"><span class="nyq-board__name-text">${esc(row.nickname)}</span>${move}</span>
       ${row.delta > 0 ? `<span class="nyq-board__delta">+${fmtScore(row.delta)}</span>` : ''}
-      <span class="nyq-board__score">${fmtScore(row.score)}</span>
+      <span class="nyq-board__score" data-count-to="${row.score}" data-player="${esc(row.id)}">0</span>
     </li>`;
+  }
+
+  /** Очки на табло набегают от прошлого результата к новому. */
+  function runCountUp(): void {
+    const nodes = Array.from(root.querySelectorAll<HTMLElement>('[data-count-to]'));
+    if (!nodes.length) return;
+    const items = nodes.map((el) => ({
+      el,
+      to: Number(el.dataset.countTo) || 0,
+      from: state.prevScores.get(el.dataset.player ?? '') ?? 0,
+    }));
+    const startAt = performance.now();
+    const dur = 800;
+    for (const it of items) it.el.textContent = fmtScore(it.from);
+    const step = (now: number) => {
+      const p = Math.min(1, (now - startAt) / dur);
+      const ease = 1 - Math.pow(1 - p, 3);
+      for (const it of items) it.el.textContent = fmtScore(Math.round(it.from + (it.to - it.from) * ease));
+      if (p < 1) state.countRaf = requestAnimationFrame(step);
+      else state.countRaf = 0;
+    };
+    state.countRaf = requestAnimationFrame(step);
   }
 
   function renderLeaderboard(): void {
@@ -669,6 +767,7 @@ export function mountHost(root: HTMLElement): () => void {
     const msg: LeaderboardMsg = { index: state.index, total: state.questions.length, scores: state.scores };
     send('leaderboard', msg);
     const rows = state.scores.slice(0, 10);
+    const maxScore = state.scores[0]?.score ?? 0;
     const isLast = state.index >= state.questions.length - 1;
     root.innerHTML = `<section class="nyq-host nyq-host--board">
       ${topbar()}
@@ -677,13 +776,19 @@ export function mountHost(root: HTMLElement): () => void {
           <p class="nyq-kicker">После вопроса ${state.index + 1}</p>
           <h2 class="nyq-board__title">Табло</h2>
         </header>
-        ${rows.length ? `<ol class="nyq-board__list">${rows.map(boardRowHtml).join('')}</ol>` : `<p class="nyq-muted">Пока никто не отвечал.</p>`}
+        ${rows.length ? `<ol class="nyq-board__list">${rows.map((r, i) => boardRowHtml(r, i, maxScore)).join('')}</ol>` : `<p class="nyq-muted">Пока никто не отвечал.</p>`}
       </div>
       <div class="nyq-board__actions">
-        <button class="nyq-btn nyq-btn--primary nyq-btn--xl" data-action="next">${isLast ? 'Итоги →' : 'Дальше →'}</button>
+        <div class="nyq-next">
+          <button class="nyq-btn nyq-btn--primary nyq-btn--xl" data-action="next">${isLast ? 'Итоги →' : 'Дальше →'}</button>
+          <p class="nyq-next__hint">${isLast ? 'Финал' : 'Следующий вопрос'} через <b data-auto-label>${Math.ceil(AUTO_BOARD_MS / 1000)}</b> с</p>
+          <span class="nyq-next__track"><span class="nyq-next__fill" style="--auto-ms:${AUTO_BOARD_MS}ms"></span></span>
+        </div>
       </div>
     </section>`;
+    runCountUp();
     sounds.scorePop();
+    scheduleAuto(AUTO_BOARD_MS, () => nextFromLeaderboard());
   }
 
   /* ---------- подиум ---------- */
@@ -708,6 +813,7 @@ export function mountHost(root: HTMLElement): () => void {
     const [first, second, third] = state.scores;
     const rest = state.scores.slice(3, 12);
     root.innerHTML = `<section class="nyq-host nyq-host--podium">
+      <div class="nyq-podium__beams" aria-hidden="true"><span class="nyq-podium__beam nyq-podium__beam--l"></span><span class="nyq-podium__beam nyq-podium__beam--r"></span></div>
       ${topbar()}
       <h2 class="nyq-podium__title">Победители</h2>
       <div class="nyq-podium">
@@ -719,7 +825,7 @@ export function mountHost(root: HTMLElement): () => void {
         rest.length
           ? `<ol class="nyq-podium__rest">${rest
               .map(
-                (r, i) => `<li class="nyq-podium__rest-row">
+                (r, i) => `<li class="nyq-podium__rest-row" style="--i:${i}">
                   <span class="nyq-podium__rest-rank">${i + 4}</span>
                   <span aria-hidden="true">${esc(r.avatar)}</span>
                   <span class="nyq-podium__rest-name">${esc(r.nickname)}</span>
@@ -738,7 +844,8 @@ export function mountHost(root: HTMLElement): () => void {
     window.setTimeout(() => {
       if (state.phase === 'podium') sounds.playJingle(true);
     }, 1200);
-    state.stopCelebrate = celebrate(7000);
+    state.stopCelebrate = celebrate(8000);
+    state.stopFireworks = fireworks(7000);
     sideCannons();
   }
 
@@ -765,8 +872,7 @@ export function mountHost(root: HTMLElement): () => void {
 
   function replaySameRoom(): void {
     clearTimers();
-    state.stopCelebrate?.();
-    state.stopCelebrate = null;
+    stopFx();
     sounds.stopJingle();
     for (const p of state.players.values()) p.score = 0;
     state.deltas.clear();
@@ -779,8 +885,7 @@ export function mountHost(root: HTMLElement): () => void {
 
   function resetToSetup(): void {
     clearTimers();
-    state.stopCelebrate?.();
-    state.stopCelebrate = null;
+    stopFx();
     sounds.stopJingle();
     send('closed', { reason: 'Ведущий начал новую игру' });
     state.channel?.leave();
@@ -872,7 +977,7 @@ export function mountHost(root: HTMLElement): () => void {
 
   return () => {
     clearTimers();
-    state.stopCelebrate?.();
+    stopFx();
     sounds.stopJingle();
     state.channel?.leave();
     offClicks();
