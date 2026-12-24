@@ -1,0 +1,305 @@
+{
+  "meta": { "title": "Новогодний квиз", "version": 1 },
+  "questions": [
+    {
+      "id": "q01",
+      "prompt": "Какого числа в России отмечают Старый Новый год?",
+      "media": { "kind": "none" },
+      "options": ["7 января", "14 января", "31 декабря", "1 января"],
+      "correct": 1,
+      "timeLimit": 20,
+      "explanation": "Вечер 13 января и ночь на 14 января — Новый год по юлианскому календарю.",
+      "enabled": true
+    },
+    {
+      "id": "q02",
+      "prompt": "Какие фрукты на фото?",
+      "media": { "kind": "image", "src": "media/photo-mandarins.jpg", "credit": "Фото: Joe Ravi, Wikimedia Commons, CC BY-SA 3.0" },
+      "options": ["Апельсины", "Грейпфруты", "Мандарины", "Хурма"],
+      "correct": 2,
+      "timeLimit": 20,
+      "explanation": "Главный фрукт новогоднего стола в России.",
+      "enabled": true
+    },
+    {
+      "id": "q03",
+      "prompt": "В какой город по ошибке улетел Женя Лукашин из «Иронии судьбы»?",
+      "media": { "kind": "none" },
+      "options": ["Ленинград", "Киев", "Сочи", "Тбилиси"],
+      "correct": 0,
+      "timeLimit": 20,
+      "explanation": "Друзья перепутали и посадили его на самолёт до Ленинграда.",
+      "enabled": true
+    },
+    {
+      "id": "q04",
+      "prompt": "Что за салат на фото?",
+      "media": { "kind": "image", "src": "media/photo-olivie.jpg", "credit": "Фото: Pannet, Wikimedia Commons, CC BY-SA 4.0" },
+      "options": ["Винегрет", "Селёдка под шубой", "Мимоза", "Оливье"],
+      "correct": 3,
+      "timeLimit": 20,
+      "explanation": "Классика новогоднего стола: варёные овощи, колбаса, горошек и майонез.",
+      "enabled": true
+    },
+    {
+      "id": "q05",
+      "prompt": "Кто написал повесть «Ночь перед Рождеством»?",
+      "media": { "kind": "none" },
+      "options": ["Николай Гоголь", "Александр Пушкин", "Антон Чехов", "Лев Толстой"],
+      "correct": 0,
+      "timeLimit": 20,
+      "explanation": "Повесть входит в цикл «Вечера на хуторе близ Диканьки».",
+      "enabled": true
+    },
+    {
+      "id": "q06",
+      "prompt": "Что за мультфильм в отрывке?",
+      "media": { "kind": "youtube", "youtubeId": "n6bHsioFY8g", "start": 9, "end": 31, "credit": "Отрывок: YouTube" },
+      "options": ["Трое из Простоквашино", "Ну, погоди!", "Возвращение блудного попугая", "Кот Леопольд"],
+      "correct": 1,
+      "timeLimit": 25,
+      "explanation": "«Ну, погоди!» — 8-й, новогодний выпуск (1974).",
+      "enabled": true
+    },
+    {
+      "id": "q07",
+      "prompt": "В каком городе находится резиденция российского Деда Мороза?",
+      "media": { "kind": "none" },
+      "options": ["Кострома", "Сергиев Посад", "Великий Устюг", "Ярославль"],
+      "correct": 2,
+      "timeLimit": 20,
+      "explanation": "Вотчина Деда Мороза — Великий Устюг, Вологодская область. В Костроме живёт Снегурочка.",
+      "enabled": true
+    },
+    {
+      "id": "q08",
+      "prompt": "Какая птица на фото?",
+      "media": { "kind": "image", "src": "media/photo-snegir.jpg", "credit": "Фото: Francis Franklin, Wikimedia Commons, CC BY-SA 3.0" },
+      "options": ["Синица", "Свиристель", "Чечётка", "Снегирь"],
+      "correct": 3,
+      "timeLimit": 20,
+      "explanation": "Снегири прилетают в города с первым снегом.",
+      "enabled": true
+    },
+    {
+      "id": "q09",
+      "prompt": "Что за песня?",
+      "media": { "kind": "audio", "src": "media/audio-trikonya.mp3", "credit": "Песни из телефильма «Чародеи» (архивная запись, archive.org)" },
+      "options": ["Три белых коня", "Эх, тройка", "Кони в яблоках", "Белая ночь"],
+      "correct": 0,
+      "timeLimit": 25,
+      "explanation": "«Три белых коня» из телефильма «Чародеи»: декабрь, январь и февраль.",
+      "enabled": true
+    },
+    {
+      "id": "q10",
+      "prompt": "Кто написала слова песни «В лесу родилась ёлочка»?",
+      "media": { "kind": "none" },
+      "options": ["Агния Барто", "Раиса Кудашева", "Корней Чуковский", "Самуил Маршак"],
+      "correct": 1,
+      "timeLimit": 20,
+      "explanation": "Стихотворение Раисы Кудашевой «Ёлка» вышло в 1903 году, музыку позже написал Леонид Бекман.",
+      "enabled": true
+    },
+    {
+      "id": "q11",
+      "prompt": "Что за обувь на фото?",
+      "media": { "kind": "image", "src": "media/photo-valenki.jpg", "credit": "Фото: Valery Vacin, Wikimedia Commons, CC BY-SA 3.0" },
+      "options": ["Лапти", "Унты", "Валенки", "Бурки"],
+      "correct": 2,
+      "timeLimit": 20,
+      "explanation": "Валенки валяют из овечьей шерсти — самая тёплая обувь русской зимы.",
+      "enabled": true
+    },
+    {
+      "id": "q12",
+      "prompt": "В какой стране появилась традиция наряжать рождественскую ёлку?",
+      "media": { "kind": "none" },
+      "options": ["Франция", "Норвегия", "Великобритания", "Германия"],
+      "correct": 3,
+      "timeLimit": 20,
+      "explanation": "Украшать ель — немецкая традиция XVI века, в России она прижилась с XIX века.",
+      "enabled": true
+    },
+    {
+      "id": "q13",
+      "prompt": "Что за мультфильм в отрывке?",
+      "media": { "kind": "youtube", "youtubeId": "f0oyHtZiJJs", "start": 18, "end": 40, "credit": "Отрывок: YouTube" },
+      "options": ["Хранители снов", "Поезд в Рождество", "Полярный экспресс", "Гринч — похититель Рождества"],
+      "correct": 2,
+      "timeLimit": 25,
+      "explanation": "«Полярный экспресс» (2004), режиссёр Роберт Земекис.",
+      "enabled": true
+    },
+    {
+      "id": "q14",
+      "prompt": "Кто автор картины «Снегурочка» (1899)?",
+      "media": { "kind": "image", "src": "media/photo-vasnetsov.jpg", "credit": "Виктор Васнецов, 1899 · Wikimedia Commons, общественное достояние" },
+      "options": ["Илья Репин", "Виктор Васнецов", "Василий Суриков", "Михаил Врубель"],
+      "correct": 1,
+      "timeLimit": 20,
+      "explanation": "Виктор Васнецов написал «Снегурочку» по мотивам народной сказки.",
+      "enabled": true
+    },
+    {
+      "id": "q15",
+      "prompt": "Кто исполнил главную роль в фильме «Карнавальная ночь» (1956)?",
+      "media": { "kind": "none" },
+      "options": ["Людмила Гурченко", "Татьяна Доронина", "Ирина Муравьёва", "Наталья Варлей"],
+      "correct": 0,
+      "timeLimit": 20,
+      "explanation": "Людмила Гурченко сыграла Леночку Крылову, а «Песенка про пять минут» стала хитом.",
+      "enabled": true
+    },
+    {
+      "id": "q16",
+      "prompt": "Что за песня?",
+      "media": { "kind": "audio", "src": "media/audio-pyatminut.mp3", "credit": "Людмила Гурченко, «Песенка про пять минут» · archive.org" },
+      "options": ["Песенка о медведях", "Помоги мне", "Ничего не вижу", "Пять минут"],
+      "correct": 3,
+      "timeLimit": 25,
+      "explanation": "«Пять минут» из фильма «Карнавальная ночь».",
+      "enabled": true
+    },
+    {
+      "id": "q17",
+      "prompt": "На какой площади снята новогодняя ярмарка?",
+      "media": { "kind": "image", "src": "media/photo-redsquare.jpg", "credit": "Фото: Alexander Baranov, Wikimedia Commons, CC BY 2.0" },
+      "options": ["Дворцовая площадь", "Красная площадь", "Манежная площадь", "Театральная площадь"],
+      "correct": 1,
+      "timeLimit": 20,
+      "explanation": "У стен Кремля и ГУМа — главная новогодняя ярмарка страны.",
+      "enabled": true
+    },
+    {
+      "id": "q18",
+      "prompt": "Кто автор сказки «Щелкунчик и Мышиный король»?",
+      "media": { "kind": "none" },
+      "options": ["Шарль Перро", "Братья Гримм", "Ганс Христиан Андерсен", "Эрнст Теодор Амадей Гофман"],
+      "correct": 3,
+      "timeLimit": 20,
+      "explanation": "По сказке Гофмана Чайковский написал балет «Щелкунчик».",
+      "enabled": true
+    },
+    {
+      "id": "q19",
+      "prompt": "Из какого фильма этот отрывок?",
+      "media": { "kind": "youtube", "youtubeId": "0ja76Mx_myc", "start": 18, "end": 40, "credit": "Отрывок: YouTube" },
+      "options": ["Служебный роман", "Вокзал для двоих", "Ирония судьбы, или С лёгким паром!", "Берегись автомобиля"],
+      "correct": 2,
+      "timeLimit": 25,
+      "explanation": "«Ирония судьбы, или С лёгким паром!» Эльдара Рязанова (1975).",
+      "enabled": true
+    },
+    {
+      "id": "q20",
+      "prompt": "Какая новогодняя песня ABBA стала хитом в 1980 году?",
+      "media": { "kind": "none" },
+      "options": ["Happy New Year", "Mamma Mia", "Dancing Queen", "Super Trouper"],
+      "correct": 0,
+      "timeLimit": 20,
+      "explanation": "Happy New Year — с альбома Super Trouper (1980).",
+      "enabled": true
+    },
+    {
+      "id": "q21",
+      "prompt": "Кого изображают фигурки на фото?",
+      "media": { "kind": "image", "src": "media/photo-toys.jpg", "credit": "Фото: Olga-lisenkova, Wikimedia Commons, CC BY-SA 4.0" },
+      "options": ["Морозко и Василиса Прекрасная", "Дед Мороз и Снегурочка", "Дед и Баба", "Снеговик и Снежная королева"],
+      "correct": 1,
+      "timeLimit": 20,
+      "explanation": "Главные герои новогоднего праздника на советских ёлочных игрушках.",
+      "enabled": true
+    },
+    {
+      "id": "q22",
+      "prompt": "Что за песня?",
+      "media": { "kind": "audio", "src": "media/audio-jinglebells.mp3", "credit": "The Caroleers, 1950 · archive.org (Great 78 Project)" },
+      "options": ["Let It Snow", "Silent Night", "Jingle Bells", "Deck the Halls"],
+      "correct": 2,
+      "timeLimit": 25,
+      "explanation": "Jingle Bells — одна из самых известных рождественских песен, написана в 1857 году.",
+      "enabled": true
+    },
+    {
+      "id": "q23",
+      "prompt": "Какое животное по восточному календарю станет символом 2027 года?",
+      "media": { "kind": "none" },
+      "options": ["Лошадь", "Обезьяна", "Петух", "Коза (Овца)"],
+      "correct": 3,
+      "timeLimit": 20,
+      "explanation": "2026 — год Огненной Лошади, 2027 — год Огненной Козы (Овцы).",
+      "enabled": true
+    },
+    {
+      "id": "q24",
+      "prompt": "Что за мультфильм?",
+      "media": { "kind": "image", "src": "media/photo-night.jpg", "credit": "Союзмультфильм, 1951 · Wikimedia Commons, общественное достояние" },
+      "options": ["Ночь перед Рождеством", "Снегурочка", "Двенадцать месяцев", "Морозко"],
+      "correct": 0,
+      "timeLimit": 20,
+      "explanation": "«Ночь перед Рождеством» Союзмультфильма (1951) по повести Гоголя.",
+      "enabled": true
+    },
+    {
+      "id": "q25",
+      "prompt": "Кто сыграл Гринча в фильме 2000 года «Гринч — похититель Рождества»?",
+      "media": { "kind": "none" },
+      "options": ["Том Хэнкс", "Эдди Мёрфи", "Джим Керри", "Бен Стиллер"],
+      "correct": 2,
+      "timeLimit": 20,
+      "explanation": "Роль Гринча исполнил Джим Керри.",
+      "enabled": true
+    },
+    {
+      "id": "q26",
+      "prompt": "Что за песня?",
+      "media": { "kind": "audio", "src": "media/audio-lastchristmas.mp3", "credit": "Wham! — Last Christmas (1984) · archive.org" },
+      "options": ["Happy New Year", "Jingle Bell Rock", "All I Want for Christmas Is You", "Last Christmas"],
+      "correct": 3,
+      "timeLimit": 25,
+      "explanation": "Last Christmas — Wham!, один из самых узнаваемых новогодних хитов.",
+      "enabled": true
+    },
+    {
+      "id": "q27",
+      "prompt": "Из какого фильма этот отрывок?",
+      "media": { "kind": "youtube", "youtubeId": "NrCI4QXlpis", "start": 6, "end": 28, "credit": "Отрывок: YouTube" },
+      "options": ["Один дома", "Ёлки", "Гринч — похититель Рождества", "Полярный экспресс"],
+      "correct": 0,
+      "timeLimit": 25,
+      "explanation": "«Один дома» (1990): Кевин остался один на Рождество.",
+      "enabled": true
+    },
+    {
+      "id": "q28",
+      "prompt": "Что за песня?",
+      "media": { "kind": "audio", "src": "media/audio-elochka.mp3", "credit": "«В лесу родилась ёлочка» · archive.org" },
+      "options": ["Маленькой ёлочке холодно зимой", "В лесу родилась ёлочка", "Белые снежинки", "Вдруг как в сказке скрипнула дверь"],
+      "correct": 1,
+      "timeLimit": 25,
+      "explanation": "«В лесу родилась ёлочка» — главная новогодняя песня, которой больше 120 лет.",
+      "enabled": true
+    },
+    {
+      "id": "q29",
+      "prompt": "Из какого фильма этот отрывок?",
+      "media": { "kind": "youtube", "youtubeId": "PeKGtxoXmsw", "start": 35, "end": 57, "credit": "Отрывок: YouTube" },
+      "options": ["Карнавальная ночь", "Иван Васильевич меняет профессию", "Волшебная сила искусства", "Чародеи"],
+      "correct": 3,
+      "timeLimit": 25,
+      "explanation": "«Чародеи» (1982) — новогодняя музыкальная комедия Константина Бромберга.",
+      "enabled": true
+    },
+    {
+      "id": "q30",
+      "prompt": "Какой праздник отмечают в ночь с 6 на 7 января?",
+      "media": { "kind": "none" },
+      "options": ["Рождество", "Крещение", "Масленица", "Пасха"],
+      "correct": 0,
+      "timeLimit": 20,
+      "explanation": "Православное Рождество Христово.",
+      "enabled": true
+    }
+  ]
+}
