@@ -1,8 +1,10 @@
 /**
  * Ключи Supabase для синхронизации комнат (Realtime: broadcast + presence).
- * Оба значения публичны по своей природе: anon key даёт доступ только к
+ * Оба значения публичны по своей природе: publishable key даёт доступ только к
  * публичным Realtime-каналам, таблиц в проекте нет.
- * Пока строки не заполнены, мультиплеер выключен, соло-режим и админка работают.
+ * Проект: kepo4ka's Org / new-year-quiz (Free). Проект засыпает после недели
+ * простоя — перед игрой его нужно разбудить кнопкой Restore в дашборде.
  */
-export const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-export const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+export const SUPABASE_URL = 'https://aarcfmweewfnydjtcwtw.supabase.co';
+/** Публичный ключ: подойдёт и publishable (sb_publishable_...), и legacy anon. */
+export const SUPABASE_ANON_KEY = 'sb_publishable_MlL58AjHtpqVPgdz6BJigg_57b_hy1X';
