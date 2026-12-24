@@ -143,7 +143,7 @@ export function mountSolo(root: HTMLElement, params: URLSearchParams): () => voi
                   ${q.explanation ? `<p class="nyq-revealbar__explain">${esc(q.explanation)}</p>` : ''}
                   ${q.media.credit ? `<p class="nyq-revealbar__credit">${esc(q.media.credit)}</p>` : ''}
                 </div>
-                <button class="nyq-btn nyq-btn--gold nyq-btn--xl" data-action="next">${state.index >= state.questions.length - 1 ? 'Итоги →' : 'Дальше →'}</button>
+                <button class="nyq-btn nyq-btn--primary nyq-btn--xl" data-action="next">${state.index >= state.questions.length - 1 ? 'Итоги →' : 'Дальше →'}</button>
               </div>`
             : ''
         }

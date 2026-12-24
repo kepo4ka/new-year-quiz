@@ -314,7 +314,7 @@ export function mountHost(root: HTMLElement): () => void {
             <span class="nyq-muted">до ${MAX_PLAYERS} гостей</span>
           </div>
           <ul class="nyq-players" id="lobby-players">${playersListHtml()}</ul>
-          <button class="nyq-btn nyq-btn--gold nyq-btn--xl${state.players.size ? ' nyq-btn--ready' : ''}" data-action="start" id="start-btn" ${state.players.size ? '' : 'disabled'}>Начать игру →</button>
+          <button class="nyq-btn nyq-btn--primary nyq-btn--xl${state.players.size ? ' nyq-btn--ready' : ''}" data-action="start" id="start-btn" ${state.players.size ? '' : 'disabled'}>Начать игру →</button>
         </div>
       </div>
     </section>`;
@@ -706,7 +706,7 @@ export function mountHost(root: HTMLElement): () => void {
             <p class="nyq-revealbar__stat">Ответили ${got} из ${total}</p>
           </div>
           <div class="nyq-next">
-            <button class="nyq-btn nyq-btn--gold nyq-btn--xl" data-action="to-leaderboard">Табло →</button>
+            <button class="nyq-btn nyq-btn--primary nyq-btn--xl" data-action="to-leaderboard">Табло →</button>
             <p class="nyq-next__hint">Автопереход через <b data-auto-label>${Math.ceil(AUTO_REVEAL_MS / 1000)}</b> с</p>
             <span class="nyq-next__track"><span class="nyq-next__fill" style="--auto-ms:${AUTO_REVEAL_MS}ms"></span></span>
           </div>
@@ -836,7 +836,7 @@ export function mountHost(root: HTMLElement): () => void {
           : ''
       }
       <div class="nyq-podium__actions">
-        <button class="nyq-btn nyq-btn--gold nyq-btn--xl" data-action="again">Ещё раз с этим составом</button>
+        <button class="nyq-btn nyq-btn--primary nyq-btn--xl" data-action="again">Ещё раз с этим составом</button>
         <button class="nyq-btn nyq-btn--ghost nyq-btn--xl" data-action="reset">Новая игра</button>
       </div>
     </section>`;

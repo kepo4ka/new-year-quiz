@@ -1,4 +1,4 @@
-/* Шрифты: Yeseva One (заголовки) + Onest (интерфейс), кириллица и латиница, OFL. */
+/* Шрифты: Unbounded (дисплей), Playfair Display Italic (акцентная строка), Onest (интерфейс). Все с кириллицей, OFL. */
 @font-face {
   font-family: 'Onest';
   src: url('./fonts/Onest-cyrillic.woff2') format('woff2');
@@ -16,65 +16,95 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Yeseva One';
-  src: url('./fonts/YesevaOne-cyrillic.woff2') format('woff2');
-  font-weight: 400;
+  font-family: 'Unbounded';
+  src: url('./fonts/Unbounded-Regular-cyrillic.woff2') format('woff2');
+  font-weight: 500 800;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 @font-face {
-  font-family: 'Yeseva One';
-  src: url('./fonts/YesevaOne-latin.woff2') format('woff2');
-  font-weight: 400;
+  font-family: 'Unbounded';
+  src: url('./fonts/Unbounded-Regular-latin.woff2') format('woff2');
+  font-weight: 500 800;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('./fonts/PlayfairDisplay-Italic-cyrillic.woff2') format('woff2');
+  font-weight: 600 800;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('./fonts/PlayfairDisplay-Italic-latin.woff2') format('woff2');
+  font-weight: 600 800;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 :root {
-  /* Ночное небо и хвоя */
-  --night-900: #030f18;
-  --night-800: #05192a;
-  --night-700: #082736;
-  --night-600: #0c3846;
-  --pine-900: #04160f;
-  --pine-800: #07251a;
-  --pine-700: #0b3626;
-  --pine-600: #0f4a34;
-  --pine-500: #17694c;
+  /* Ночной бирюзовый фон */
+  --bg-950: #02141d;
+  --bg-900: #04202b;
+  --bg-800: #062c3a;
+  --bg-700: #0a3d4a;
 
-  /* Клюква */
-  --cranberry-700: #7c1a13;
-  --cranberry-600: #a02519;
-  --cranberry-500: #c0392b;
-  --cranberry-400: #d9543f;
+  /* Лёд и снег */
+  --ice-100: #f2fcff;
+  --ice-200: #cdf4ff;
+  --ice-300: #8fe7ff;
+  --ice-400: #4fd4f4;
+  --ice-500: #1fa9d0;
 
-  /* Золото */
-  --gold-600: #c08a1e;
-  --gold-500: #e0a72e;
-  --gold-400: #f2c14e;
-  --gold-300: #ffd97a;
-  --gold-200: #ffe9b0;
+  /* Лаймовый акцент (главные кнопки) */
+  --lime-200: #f2ffb0;
+  --lime-300: #e9ff7a;
+  --lime-400: #d4f53c;
+  --lime-500: #b2dc1e;
+  --lime-ink: #0b2412;
 
-  /* Крем и шоколад (открытка) */
-  --cream-50: #fffbf2;
-  --cream-100: #fff8ea;
-  --cream-200: #f5e8cf;
-  --cream-300: #e4d2b0;
-  --cocoa-900: #20120a;
-  --cocoa-700: #3b2417;
+  /* Тёплые огни (декор, награды) */
+  --gold-200: #fff0c4;
+  --gold-300: #ffe6a8;
+  --gold-400: #ffc857;
+  --gold-500: #f2a93b;
 
-  /* Лёд */
-  --ice-300: #bfe3ff;
-  --ice-400: #8cc7f0;
-  --ice-500: #5aa3d6;
+  /* Коралловый (шары, неверные ответы, опасность) */
+  --coral-300: #ffb3a8;
+  --coral-400: #ff7a6b;
+  --coral-500: #ff5a4e;
+  --coral-600: #e33a30;
+  --coral-700: #b21f1a;
 
-  --ok: #4fb886;
-  --ok-ink: #b9f2d3;
+  /* Мята и синий (верные ответы, плитки) */
+  --mint-300: #7ff0cd;
+  --mint-400: #39d9a4;
+  --mint-500: #16b586;
+  --blue-400: #6aaeff;
+  --blue-500: #3f8cff;
+  --violet-500: #7c6cff;
+
+  /* Стекло */
+  --glass: rgba(7, 34, 46, 0.58);
+  --glass-strong: rgba(5, 26, 37, 0.8);
+  --stroke: rgba(148, 232, 255, 0.2);
+  --stroke-strong: rgba(148, 232, 255, 0.4);
+
+  /* Текст */
+  --ink: #f1fbff;
+  --ink-soft: rgba(228, 247, 255, 0.82);
+  --ink-faint: rgba(228, 247, 255, 0.6);
+  --ink-inverse: #06202a;
 
   /* Шрифты */
-  --font-display: 'Yeseva One', Georgia, 'Times New Roman', serif;
+  --font-display: 'Unbounded', 'Onest', system-ui, sans-serif;
+  --font-accent: 'Playfair Display', Georgia, serif;
   --font-body: 'Onest', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
 
@@ -89,17 +119,18 @@
   --sp-8: 4rem;
 
   /* Радиусы */
-  --r-1: 0.5rem;
-  --r-2: 0.875rem;
+  --r-1: 0.625rem;
+  --r-2: 1rem;
   --r-3: 1.375rem;
+  --r-4: 1.75rem;
   --r-pill: 999px;
 
-  /* Слоистые тени: ambient + direct */
-  --shadow-hard: 0 6px 0 var(--cocoa-900);
-  --shadow-card: inset 0 0 0 2px rgba(59, 36, 23, 0.08), 0 10px 0 -2px rgba(0, 0, 0, 0.38), 0 26px 44px -22px rgba(0, 0, 0, 0.55);
+  /* Тени */
+  --shadow-hard: 0 6px 0 rgba(2, 16, 24, 0.85);
+  --shadow-card: 0 34px 70px -30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   --shadow-lift: 0 24px 48px -12px rgba(0, 0, 0, 0.55);
 
-  /* Движение: токены (motion.md) */
+  /* Движение */
   --dur-fast: 120ms;
   --dur-base: 200ms;
   --dur-med: 280ms;
@@ -107,16 +138,5 @@
   --dur-slower: 640ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* только для праздника: очки, подиум, конфетти */
-
-  /* Декор */
-  --knit-top: clamp(14px, 1.6vw, 22px);
-  --knit-bottom: clamp(40px, 5.6vw, 72px);
-  --garland-h: clamp(54px, 6.4vw, 92px);
-
-  /* Цвета текста по умолчанию (тёмный фон) */
-  --ink: var(--cream-100);
-  --ink-soft: rgba(255, 248, 234, 0.8);
-  --ink-faint: rgba(255, 248, 234, 0.58);
-  --ink-inverse: var(--cocoa-900);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* только праздник: очки, подиум, конфетти */
 }

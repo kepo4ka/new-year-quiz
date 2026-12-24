@@ -9,12 +9,6 @@ html {
   text-size-adjust: 100%;
 }
 
-:root {
-  --chrome-top: calc(var(--garland-h) * 1.25 + var(--sp-3));
-  --chrome-bottom: calc(var(--knit-bottom) + var(--sp-5));
-  --screen-h: calc(100dvh - var(--chrome-top) - var(--chrome-bottom));
-}
-
 body {
   margin: 0;
   min-height: 100dvh;
@@ -23,7 +17,7 @@ body {
   line-height: 1.5;
   font-weight: 500;
   color: var(--ink);
-  background: linear-gradient(180deg, var(--night-900) 0%, var(--night-700) 42%, var(--pine-900) 100%) fixed;
+  background: var(--bg-900);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   overflow-x: hidden;
@@ -34,8 +28,9 @@ h2,
 h3,
 h4 {
   font-family: var(--font-display);
-  font-weight: 400;
-  line-height: 1.06;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
   margin: 0;
   text-wrap: balance;
 }
@@ -66,13 +61,13 @@ textarea {
 code {
   font-family: var(--font-mono);
   font-size: 0.92em;
-  background: rgba(255, 248, 234, 0.12);
+  background: rgba(255, 255, 255, 0.1);
   padding: 0.04em 0.32em;
   border-radius: 4px;
 }
 
 /* ============================================================
-   Фоновая сцена «ночная ярмарка»
+   Фон: иллюстрированная сцена (герой на главной, спокойная — на остальных экранах)
    ============================================================ */
 
 .nyq-decor {
@@ -81,201 +76,60 @@ code {
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+  background: var(--bg-900);
 }
 
-.nyq-scene {
+.nyq-decor__photo {
   position: absolute;
-  inset: 0;
-  overflow: hidden;
-  background:
-    radial-gradient(120% 70% at 50% 108%, rgba(23, 105, 76, 0.5) 0%, rgba(23, 105, 76, 0) 60%),
-    linear-gradient(180deg, #03101a 0%, #05192a 16%, #072736 36%, #0a3540 54%, #0b3626 78%, #051a12 100%);
+  inset: -1.5%;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
 }
 
-.nyq-scene__aurora {
-  position: absolute;
-  left: -12%;
-  right: -12%;
-  top: -14%;
-  height: 76%;
-  background:
-    radial-gradient(46% 38% at 24% 26%, rgba(126, 232, 199, 0.2), transparent 70%),
-    radial-gradient(40% 32% at 72% 18%, rgba(140, 199, 240, 0.17), transparent 70%),
-    radial-gradient(34% 28% at 52% 40%, rgba(242, 193, 78, 0.09), transparent 70%),
-    radial-gradient(30% 30% at 88% 46%, rgba(190, 140, 240, 0.09), transparent 70%);
-  mix-blend-mode: screen;
-  will-change: transform, opacity;
-  animation: nyq-aurora 28s var(--ease-in-out) infinite alternate;
+.nyq-decor__photo--hero {
+  background-image: url('../assets/bg-hero.jpg');
+  animation: nyq-hero-zoom 30s var(--ease-in-out) infinite alternate;
 }
 
-.nyq-scene__stars {
-  position: absolute;
-  inset: 0 0 auto 0;
-  width: 100%;
-  height: 62%;
-  fill: var(--cream-100);
+.nyq-decor__photo--scene {
+  display: none;
+  background-image: url('../assets/bg-scene.jpg');
 }
 
-.nyq-star {
-  animation: nyq-twinkle var(--t, 3.6s) var(--ease-in-out) var(--d, 0s) infinite;
+body:not([data-route='home']) .nyq-decor__photo--hero {
+  display: none;
 }
 
-.nyq-star--spark {
-  fill: var(--gold-200);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: nyq-spark var(--t, 4s) var(--ease-in-out) var(--d, 0s) infinite;
-}
-
-.nyq-scene__moon {
-  position: absolute;
-  right: 5%;
-  top: 24%;
-  width: clamp(56px, 6vw, 86px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 38% 34%, #fffdf5 0%, #ffe9b0 62%, #f2c14e 100%);
-  box-shadow:
-    0 0 0 10px rgba(255, 233, 176, 0.07),
-    0 0 52px 16px rgba(255, 233, 176, 0.18),
-    0 0 120px 36px rgba(255, 233, 176, 0.08);
-  animation: nyq-moon-breathe 9s var(--ease-in-out) infinite;
-}
-
-.nyq-scene__hills {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: var(--knit-bottom);
-  width: 100%;
-  height: clamp(180px, 34vh, 420px);
+body:not([data-route='home']) .nyq-decor__photo--scene {
   display: block;
 }
 
-.nyq-scene__forest {
+@media (max-width: 720px) {
+  .nyq-decor__photo--hero {
+    background-image: url('../assets/bg-hero-m.jpg');
+    background-position: center top;
+  }
+}
+
+.nyq-decor__shade {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(var(--knit-bottom) - 4px);
-  width: 100%;
-  height: clamp(120px, 20vh, 230px);
-  display: block;
-}
-
-.nyq-forest--far {
-  color: #072a26;
-  opacity: 0.82;
-}
-
-.nyq-forest--near {
-  color: #041a13;
-}
-
-.nyq-house {
-  color: #051d15;
-}
-
-.nyq-house__win {
-  fill: var(--gold-400);
-  filter: drop-shadow(0 0 4px rgba(242, 193, 78, 0.85));
-}
-
-.nyq-scene__light {
-  fill: var(--gold-300);
-  filter: drop-shadow(0 0 5px rgba(255, 217, 122, 0.95));
-  animation: nyq-twinkle 3.2s var(--ease-in-out) var(--d, 0s) infinite;
-}
-
-.nyq-scene__drift {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: var(--knit-bottom);
-  height: clamp(26px, 4vw, 48px);
+  inset: 0;
   background:
-    radial-gradient(60% 100% at 18% 100%, rgba(221, 240, 255, 0.16), transparent 70%),
-    radial-gradient(50% 100% at 62% 100%, rgba(221, 240, 255, 0.14), transparent 70%),
-    radial-gradient(46% 100% at 90% 100%, rgba(221, 240, 255, 0.12), transparent 70%);
+    linear-gradient(180deg, rgba(2, 18, 28, 0.7) 0%, rgba(2, 18, 28, 0.42) 30%, rgba(2, 18, 28, 0.5) 100%),
+    radial-gradient(80% 70% at 50% 45%, rgba(2, 18, 28, 0.35), transparent 78%);
 }
 
-/* Вязаные бордюры: сверху узкая тесьма, снизу fair-isle полоса */
-.nyq-scene__knit {
-  position: absolute;
-  left: 0;
-  right: 0;
-  background-repeat: repeat-x;
-  background-size: auto 100%;
+body[data-route='home'] .nyq-decor__shade {
+  background:
+    radial-gradient(56% 46% at 50% 47%, rgba(2, 16, 26, 0.62) 0%, rgba(2, 16, 26, 0.32) 55%, transparent 78%),
+    linear-gradient(180deg, rgba(2, 16, 26, 0.42) 0%, transparent 22%, transparent 74%, rgba(2, 16, 26, 0.5) 100%);
 }
 
-.nyq-scene__knit--top {
-  top: 0;
-  height: var(--knit-top);
-  background-color: var(--pine-700);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='20' viewBox='0 0 48 20'%3E%3Cpath d='M0 15 L8 6 L16 15 L24 6 L32 15 L40 6 L48 15' fill='none' stroke='%23fff8ea' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' opacity='.5'/%3E%3C/svg%3E");
-  border-bottom: 2px solid rgba(32, 18, 10, 0.85);
-  box-shadow:
-    0 6px 18px rgba(0, 0, 0, 0.35),
-    inset 0 -3px 0 rgba(0, 0, 0, 0.22);
-}
-
-.nyq-scene__knit--bottom {
-  bottom: 0;
-  height: var(--knit-bottom);
-  background-color: var(--cranberry-700);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='48' viewBox='0 0 96 48'%3E%3Cg fill='none' stroke='%23fff8ea' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' opacity='.75'%3E%3Cpath d='M0 9 H96' stroke-dasharray='1.5 9'/%3E%3Cpath d='M0 40 H96' stroke-dasharray='1.5 9'/%3E%3Cpath d='M0 24 L12 14 L24 24 L36 14 L48 24 L60 14 L72 24 L84 14 L96 24'/%3E%3C/g%3E%3Cg fill='%23f2c14e' opacity='.9'%3E%3Cpath d='M12 33 l6 -6 6 6 -6 6 z'/%3E%3Cpath d='M60 33 l6 -6 6 6 -6 6 z'/%3E%3C/g%3E%3Cg fill='%23fff8ea' opacity='.85'%3E%3Ccircle cx='48' cy='33' r='2.4'/%3E%3Ccircle cx='0' cy='33' r='2.4'/%3E%3Ccircle cx='96' cy='33' r='2.4'/%3E%3Ccircle cx='84' cy='18' r='1.6'/%3E%3Ccircle cx='36' cy='18' r='1.6'/%3E%3C/g%3E%3C/svg%3E");
-  border-top: 2px solid rgba(32, 18, 10, 0.9);
-  box-shadow:
-    0 -8px 22px rgba(0, 0, 0, 0.4),
-    inset 0 3px 0 rgba(255, 248, 234, 0.22),
-    inset 0 -8px 0 rgba(0, 0, 0, 0.18);
-}
-
-.nyq-scene__grain {
+.nyq-decor__vignette {
   position: absolute;
   inset: 0;
-  opacity: 0.055;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-.nyq-scene__vignette {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(120% 95% at 50% 42%, transparent 52%, rgba(2, 8, 14, 0.5) 100%);
-  box-shadow: inset 0 0 140px rgba(2, 8, 14, 0.55);
-}
-
-/* Гирлянда */
-.nyq-decor__garland {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: calc(var(--garland-h) * 1.25);
-}
-
-.nyq-garland {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.nyq-bulb__halo {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: nyq-bulb-wave 4.4s var(--ease-in-out) var(--d, 0s) infinite;
-}
-
-.nyq-bulb__glass {
-  animation: nyq-bulb-glass 4.4s var(--ease-in-out) var(--d, 0s) infinite;
-}
-
-.nyq-garland-star {
-  fill: var(--gold-300);
-  opacity: 0.85;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: nyq-spark 4s var(--ease-in-out) var(--d, 0s) infinite;
+  background: radial-gradient(125% 100% at 50% 45%, transparent 55%, rgba(1, 10, 16, 0.55) 100%);
 }
 
 .nyq-decor__snow {
@@ -296,10 +150,15 @@ code {
 .nyq-screen {
   position: relative;
   z-index: 1;
-  max-width: 1240px;
+  max-width: 1280px;
   margin: 0 auto;
   min-height: 100dvh;
-  padding: var(--chrome-top) clamp(1rem, 3.5vw, 2.5rem) var(--chrome-bottom);
+  padding: clamp(1rem, 2.2vw, 1.6rem) clamp(1rem, 3.6vw, 2.75rem) clamp(1.25rem, 3vw, 2.25rem);
+}
+
+.nyq-screen--home {
+  max-width: none;
+  padding: 0;
 }
 
 .nyq-screen--play {
@@ -307,13 +166,13 @@ code {
 }
 
 .nyq-screen--admin {
-  max-width: 1080px;
+  max-width: 1100px;
 }
 
 .nyq-mute {
   position: fixed;
-  top: max(0.35rem, env(safe-area-inset-top));
-  right: max(0.55rem, env(safe-area-inset-right));
+  top: max(0.6rem, env(safe-area-inset-top));
+  right: max(0.6rem, env(safe-area-inset-right));
   z-index: 40;
   width: 44px;
   height: 44px;
@@ -321,13 +180,13 @@ code {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  border: 2px solid rgba(255, 248, 234, 0.3);
-  background: rgba(3, 16, 26, 0.68);
-  color: var(--cream-100);
-  font-size: 1.15rem;
+  border: 1px solid var(--stroke-strong);
+  background: rgba(4, 22, 32, 0.55);
+  color: var(--ink);
+  font-size: 1.1rem;
   line-height: 1;
   cursor: pointer;
-  backdrop-filter: blur(6px);
+  backdrop-filter: blur(10px);
   transition:
     transform var(--dur-fast) var(--ease-out),
     background var(--dur-fast) linear;
@@ -335,16 +194,16 @@ code {
 
 .nyq-mute:hover {
   transform: scale(1.06);
-  background: rgba(3, 16, 26, 0.86);
+  background: rgba(4, 22, 32, 0.8);
 }
 
 .nyq-mute:focus-visible {
-  outline: 3px solid var(--gold-300);
+  outline: 3px solid var(--lime-400);
   outline-offset: 2px;
 }
 
 .nyq-mute.is-muted {
-  opacity: 0.72;
+  opacity: 0.7;
 }
 
 /* ============================================================
@@ -352,22 +211,18 @@ code {
    ============================================================ */
 
 .nyq-kicker {
-  font-size: 0.8125rem;
+  font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--gold-300);
-}
-
-.nyq-card .nyq-kicker {
-  color: var(--cranberry-600);
+  color: var(--ice-300);
 }
 
 .nyq-link {
-  color: var(--cream-100);
-  font-weight: 700;
+  color: var(--ink-soft);
+  font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: rgba(255, 248, 234, 0.4);
+  text-decoration-color: rgba(228, 247, 255, 0.35);
   text-underline-offset: 0.22em;
   transition:
     color var(--dur-fast) linear,
@@ -375,18 +230,8 @@ code {
 }
 
 .nyq-link:hover {
-  color: var(--gold-300);
-  text-decoration-color: var(--gold-300);
-}
-
-.nyq-card .nyq-link {
-  color: var(--cranberry-600);
-  text-decoration-color: rgba(176, 42, 32, 0.35);
-}
-
-.nyq-card .nyq-link:hover {
-  color: var(--cranberry-700);
-  text-decoration-color: var(--cranberry-700);
+  color: var(--lime-300);
+  text-decoration-color: var(--lime-300);
 }
 
 .nyq-link--btn {
@@ -398,53 +243,49 @@ code {
 }
 
 .nyq-muted {
-  color: var(--ink-soft);
+  color: var(--ink-faint);
   font-size: 0.9375rem;
-}
-
-.nyq-card .nyq-muted {
-  color: rgba(36, 20, 12, 0.66);
 }
 
 .nyq-brand {
   font-family: var(--font-display);
-  font-size: 1.0625rem;
-  color: var(--gold-300);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ice-100);
   white-space: nowrap;
 }
 
 /* ============================================================
-   Кнопки
+   Кнопки: лайм (главная), золото (награды), стекло
    ============================================================ */
 
 .nyq-btn {
   position: relative;
   overflow: hidden;
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.15rem;
-  min-height: 48px;
-  padding: 0.8rem 1.4rem;
-  border: 3px solid var(--cocoa-900);
-  border-radius: var(--r-2);
-  background: var(--pine-600);
-  color: var(--cream-50);
+  gap: 0.4rem;
+  min-height: 46px;
+  padding: 0.75rem 1.5rem;
+  border: 1px solid var(--stroke-strong);
+  border-radius: var(--r-pill);
+  background: rgba(13, 58, 74, 0.55);
+  color: var(--ink);
   font-family: var(--font-body);
-  font-size: 1.0625rem;
-  font-weight: 800;
+  font-size: 1rem;
+  font-weight: 700;
   line-height: 1.15;
   text-align: center;
   text-decoration: none;
-  box-shadow:
-    0 5px 0 var(--cocoa-900),
-    0 14px 22px -12px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 14px 26px -16px rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(10px);
   cursor: pointer;
   user-select: none;
   transition:
     transform var(--dur-base) var(--ease-out),
     box-shadow var(--dur-base) var(--ease-out),
+    background var(--dur-fast) linear,
     filter var(--dur-fast) linear;
 }
 
@@ -452,7 +293,7 @@ code {
   content: '';
   position: absolute;
   inset: -2px;
-  background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, 0.34) 48%, transparent 62%);
+  background: linear-gradient(105deg, transparent 34%, rgba(255, 255, 255, 0.28) 48%, transparent 62%);
   transform: translateX(-130%);
   transition: transform 620ms var(--ease-out);
   pointer-events: none;
@@ -460,7 +301,7 @@ code {
 
 .nyq-btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  filter: brightness(1.06);
+  filter: brightness(1.07);
 }
 
 .nyq-btn:hover:not(:disabled)::after {
@@ -468,38 +309,53 @@ code {
 }
 
 .nyq-btn:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow:
-    0 2px 0 var(--cocoa-900),
-    0 6px 10px -8px rgba(0, 0, 0, 0.5);
+  transform: translateY(2px) scale(0.98);
   transition-duration: var(--dur-fast);
 }
 
 .nyq-btn:focus-visible {
-  outline: 3px solid var(--gold-300);
+  outline: 3px solid var(--lime-400);
   outline-offset: 3px;
 }
 
 .nyq-btn:disabled {
-  opacity: 0.45;
+  opacity: 0.42;
   cursor: not-allowed;
-  filter: saturate(0.6);
+  filter: saturate(0.5);
 }
 
 .nyq-btn--primary {
-  background: var(--cranberry-500);
-  color: var(--cream-50);
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--lime-300), var(--lime-400));
+  color: var(--lime-ink);
+  box-shadow:
+    0 14px 34px -10px rgba(212, 245, 60, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.nyq-btn--primary:hover:not(:disabled) {
+  box-shadow:
+    0 18px 40px -10px rgba(212, 245, 60, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.nyq-btn--primary::after {
+  background: linear-gradient(105deg, transparent 34%, rgba(255, 255, 255, 0.55) 48%, transparent 62%);
 }
 
 .nyq-btn--gold {
-  background: var(--gold-400);
-  color: var(--cocoa-900);
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--gold-300), var(--gold-400));
+  color: #2a1a04;
+  box-shadow:
+    0 14px 30px -12px rgba(255, 200, 87, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
 .nyq-btn--ghost {
-  background: transparent;
-  color: var(--cream-100);
-  border-color: rgba(255, 248, 234, 0.36);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ink);
+  border-color: var(--stroke);
   box-shadow: none;
 }
 
@@ -508,43 +364,39 @@ code {
 }
 
 .nyq-btn--ghost:hover:not(:disabled) {
-  background: rgba(255, 248, 234, 0.08);
-  transform: none;
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateY(-1px);
 }
 
 .nyq-btn--ghost:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: none;
-}
-
-.nyq-card .nyq-btn--ghost {
-  color: var(--cocoa-900);
-  border-color: rgba(59, 36, 23, 0.4);
+  transform: translateY(1px);
 }
 
 .nyq-btn--xl {
-  min-height: 56px;
-  padding: 1rem 1.7rem;
-  font-size: 1.1875rem;
-  border-radius: var(--r-3);
+  min-height: 54px;
+  padding: 1rem 2rem;
+  font-size: 1.0625rem;
 }
 
-.nyq-btn--xl::after {
-  display: block;
+.nyq-btn--sm {
+  min-height: 36px;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.875rem;
 }
 
 /* ============================================================
-   Карточки, поля, мелочи
+   Стеклянные панели, поля, мелочи
    ============================================================ */
 
 .nyq-card {
   position: relative;
-  background: linear-gradient(180deg, var(--cream-50) 0%, var(--cream-100) 100%);
-  color: var(--ink-inverse);
-  border: 3px solid var(--cocoa-900);
-  border-radius: var(--r-3);
+  color: var(--ink);
+  background: linear-gradient(165deg, rgba(11, 52, 68, 0.76), rgba(4, 24, 36, 0.86));
+  border: 1px solid var(--stroke);
+  border-radius: var(--r-4);
   box-shadow: var(--shadow-card);
-  padding: clamp(1.1rem, 2.6vw, 2rem);
+  backdrop-filter: blur(16px);
+  padding: clamp(1.15rem, 2.6vw, 2rem);
 }
 
 .nyq-field {
@@ -558,39 +410,41 @@ code {
 }
 
 .nyq-field__label {
-  font-size: 0.8125rem;
+  font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(59, 36, 23, 0.78);
+  color: var(--ink-soft);
   padding: 0;
 }
 
 .nyq-input {
   width: 100%;
   min-height: 48px;
-  padding: 0.65rem 0.85rem;
+  padding: 0.65rem 0.9rem;
   font-family: var(--font-body);
   font-size: 1rem;
   font-weight: 600;
-  color: var(--cocoa-900);
-  background: var(--cream-50);
-  border: 2px solid var(--cocoa-700);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1.5px solid var(--stroke);
   border-radius: var(--r-1);
   transition:
     border-color var(--dur-fast) linear,
-    box-shadow var(--dur-fast) var(--ease-out);
+    box-shadow var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) linear;
 }
 
 .nyq-input::placeholder {
-  color: rgba(59, 36, 23, 0.45);
+  color: var(--ink-faint);
   font-weight: 500;
 }
 
 .nyq-input:focus-visible {
   outline: none;
-  border-color: var(--cocoa-900);
-  box-shadow: 0 0 0 3px var(--gold-400);
+  border-color: var(--lime-400);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 0 0 3px rgba(212, 245, 60, 0.22);
 }
 
 .nyq-input--area {
@@ -599,24 +453,29 @@ code {
   resize: vertical;
 }
 
+select.nyq-input option {
+  background: var(--bg-800);
+  color: var(--ink);
+}
+
 .nyq-check {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
   min-height: 44px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .nyq-check input {
   width: 22px;
   height: 22px;
-  accent-color: var(--cranberry-500);
+  accent-color: var(--lime-400);
 }
 
 .nyq-error {
   margin: 0;
-  color: var(--cranberry-600);
+  color: var(--coral-400);
   font-size: 0.9375rem;
   font-weight: 700;
 }
@@ -625,47 +484,50 @@ code {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.15rem 0.6rem;
+  padding: 0.18rem 0.65rem;
   border-radius: var(--r-pill);
-  font-size: 0.8125rem;
-  font-weight: 800;
-  background: rgba(59, 36, 23, 0.1);
-  color: var(--cocoa-900);
+  border: 1px solid var(--stroke);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
   white-space: nowrap;
 }
 
 .nyq-chip--ok {
-  background: #dff3e7;
-  color: #175c3c;
+  background: rgba(57, 217, 164, 0.16);
+  border-color: rgba(57, 217, 164, 0.4);
+  color: var(--mint-300);
 }
 
 .nyq-chip--gold {
-  background: #fbeec4;
-  color: #6b4a10;
+  background: rgba(255, 200, 87, 0.16);
+  border-color: rgba(255, 200, 87, 0.4);
+  color: var(--gold-300);
 }
 
 .nyq-note {
   padding: 0.85rem 1rem;
   border-radius: var(--r-2);
-  border-left: 4px solid var(--gold-500);
-  background: #fbeec4;
-  color: #4a3413;
+  border: 1px solid rgba(255, 200, 87, 0.35);
+  background: rgba(255, 200, 87, 0.13);
+  color: #ffedc4;
   font-size: 0.9375rem;
   line-height: 1.45;
 }
 
 .nyq-note--warn {
-  background: #ffe6c2;
-  border-left-color: var(--cranberry-500);
-  color: #4a2a10;
+  border-color: rgba(255, 122, 107, 0.4);
+  background: rgba(255, 90, 78, 0.14);
+  color: #ffd9d3;
 }
 
 .nyq-note code {
-  background: rgba(59, 36, 23, 0.1);
+  background: rgba(0, 0, 0, 0.22);
 }
 
 .nyq-note a {
-  color: var(--cranberry-700);
+  color: var(--lime-300);
   font-weight: 700;
 }
 
@@ -674,15 +536,15 @@ code {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  border: 4px solid rgba(59, 36, 23, 0.2);
-  border-top-color: var(--cranberry-500);
+  border: 3px solid rgba(255, 255, 255, 0.18);
+  border-top-color: var(--lime-400);
   animation: nyq-spin 0.9s linear infinite;
 }
 
 .nyq-spinner--big {
   width: 48px;
   height: 48px;
-  border-width: 5px;
+  border-width: 4px;
 }
 
 .nyq-host__loading {
@@ -696,43 +558,38 @@ code {
   font-weight: 600;
 }
 
-.nyq-host__loading .nyq-spinner {
-  border-color: rgba(255, 248, 234, 0.22);
-  border-top-color: var(--gold-400);
-}
-
 .nyq-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-4);
-  padding: 0 0 var(--sp-4);
+  padding: 0 3.1rem var(--sp-4) 0;
 }
 
 .nyq-toast {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--knit-bottom) + var(--sp-4));
+  bottom: var(--sp-5);
   transform: translateX(-50%);
   z-index: 60;
   max-width: min(92vw, 460px);
   padding: 0.75rem 1.1rem;
   border-radius: var(--r-2);
-  border: 2px solid var(--gold-400);
-  background: rgba(3, 16, 26, 0.95);
-  color: var(--cream-50);
-  font-weight: 700;
+  border: 1px solid rgba(212, 245, 60, 0.5);
+  background: rgba(3, 18, 26, 0.94);
+  color: var(--ink);
+  font-weight: 600;
   font-size: 0.9375rem;
   box-shadow: var(--shadow-lift);
   animation: nyq-rise var(--dur-med) var(--ease-out) both;
 }
 
 .nyq-toast--err {
-  border-color: var(--cranberry-400);
+  border-color: rgba(255, 122, 107, 0.6);
 }
 
 .nyq-toast--ok {
-  border-color: var(--gold-400);
+  border-color: rgba(212, 245, 60, 0.55);
 }
 
 /* Глобальные анимации уважают системную настройку */

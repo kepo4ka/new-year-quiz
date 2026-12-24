@@ -9,8 +9,6 @@ import { mountHome } from './screens/home';
 import { mountHost } from './screens/host';
 import { mountPlayer } from './screens/player';
 import { mountSolo } from './screens/solo';
-import { garlandSvg } from './ui/garland';
-import { sceneHtml } from './ui/scene';
 
 type ScreenMount = (root: HTMLElement, params: URLSearchParams) => (() => void) | void;
 
@@ -19,8 +17,10 @@ if (!app) throw new Error('Не найден контейнер #app');
 
 app.innerHTML = `
   <div class="nyq-decor" aria-hidden="true">
-    ${sceneHtml()}
-    <div class="nyq-decor__garland">${garlandSvg(5)}</div>
+    <div class="nyq-decor__photo nyq-decor__photo--hero"></div>
+    <div class="nyq-decor__photo nyq-decor__photo--scene"></div>
+    <div class="nyq-decor__shade"></div>
+    <div class="nyq-decor__vignette"></div>
     <canvas class="nyq-decor__snow" id="snow"></canvas>
   </div>
   <button class="nyq-mute" id="mute" type="button" aria-label="Звук" aria-pressed="false">
@@ -76,8 +76,10 @@ function renderRoute(): void {
   }
   cleanup = undefined;
   const { name, params } = parseHash();
-  const mount = routes[name] ?? mountHome;
-  screen.className = `nyq-screen nyq-screen--${name || 'home'}`;
+  const route = routes[name] ? name : '';
+  const mount = routes[route] ?? mountHome;
+  document.body.dataset.route = route || 'home';
+  screen.className = `nyq-screen nyq-screen--${route || 'home'}`;
   screen.innerHTML = '';
   cleanup = mount(screen, params) ?? undefined;
   window.scrollTo(0, 0);

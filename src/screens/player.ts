@@ -142,7 +142,7 @@ export function mountPlayer(root: HTMLElement, params: URLSearchParams): () => v
             </div>
           </fieldset>
           <p class="nyq-error" id="join-error" role="alert" ${error ? '' : 'hidden'}>${esc(error)}</p>
-          <button class="nyq-btn nyq-btn--gold nyq-btn--xl" type="submit" id="join-btn">В игру →</button>
+          <button class="nyq-btn nyq-btn--primary nyq-btn--xl" type="submit" id="join-btn">В игру →</button>
         </form>
         <p class="nyq-join__hint">Код и QR показывает ведущий на большом экране</p>
       </div>
@@ -535,7 +535,7 @@ export function mountPlayer(root: HTMLElement, params: URLSearchParams): () => v
         <h1 class="nyq-player__hello">${headline}</h1>
         <p class="nyq-player__wait">${fmtScore(state.myScore)} очков · ${esc(me.nickname)}</p>
         <p class="nyq-player__tip">Спасибо за игру! Можно закрыть вкладку или сыграть ещё раз с нового кода.</p>
-        <button class="nyq-btn nyq-btn--gold nyq-btn--xl" data-action="restart">В другую комнату</button>
+        <button class="nyq-btn nyq-btn--primary nyq-btn--xl" data-action="restart">В другую комнату</button>
       </div>
     </section>`;
     if (place === 1) {
@@ -555,7 +555,7 @@ export function mountPlayer(root: HTMLElement, params: URLSearchParams): () => v
         <span class="nyq-player__avatar-big" aria-hidden="true">🎄</span>
         <h1 class="nyq-player__hello">Комната закрыта</h1>
         <p class="nyq-player__wait">${esc(msg.reason || 'Ведущий завершил игру')}</p>
-        <button class="nyq-btn nyq-btn--gold nyq-btn--xl" data-action="restart">Войти в другую комнату</button>
+        <button class="nyq-btn nyq-btn--primary nyq-btn--xl" data-action="restart">Войти в другую комнату</button>
       </div>
     </section>`;
   }
