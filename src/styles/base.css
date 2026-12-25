@@ -89,6 +89,7 @@ code {
 
 .nyq-decor__photo--hero {
   background-image: url('../assets/bg-hero.jpg');
+  background-position: 62% center;
   animation: nyq-hero-zoom 30s var(--ease-in-out) infinite alternate;
 }
 
@@ -122,14 +123,22 @@ body:not([data-route='home']) .nyq-decor__photo--scene {
 
 body[data-route='home'] .nyq-decor__shade {
   background:
-    radial-gradient(56% 46% at 50% 47%, rgba(2, 16, 26, 0.62) 0%, rgba(2, 16, 26, 0.32) 55%, transparent 78%),
-    linear-gradient(180deg, rgba(2, 16, 26, 0.42) 0%, transparent 22%, transparent 74%, rgba(2, 16, 26, 0.5) 100%);
+    linear-gradient(90deg, rgba(2, 14, 24, 0.82) 0%, rgba(2, 14, 24, 0.62) 30%, rgba(2, 14, 24, 0.18) 52%, transparent 66%),
+    linear-gradient(180deg, rgba(2, 16, 26, 0.4) 0%, transparent 20%, transparent 76%, rgba(2, 16, 26, 0.55) 100%);
 }
 
 .nyq-decor__vignette {
   position: absolute;
   inset: 0;
   background: radial-gradient(125% 100% at 50% 45%, transparent 55%, rgba(1, 10, 16, 0.55) 100%);
+}
+
+@media (max-width: 900px) {
+  body[data-route='home'] .nyq-decor__shade {
+    background:
+      radial-gradient(72% 42% at 50% 46%, rgba(2, 16, 26, 0.66) 0%, rgba(2, 16, 26, 0.34) 56%, transparent 80%),
+      linear-gradient(180deg, rgba(2, 16, 26, 0.4) 0%, transparent 22%, transparent 74%, rgba(2, 16, 26, 0.55) 100%);
+  }
 }
 
 .nyq-decor__snow {

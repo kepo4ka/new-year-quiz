@@ -7,14 +7,15 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: clamp(1.1rem, 2.6vh, 2rem) clamp(1.1rem, 4vw, 3rem) clamp(1rem, 2.6vh, 1.75rem);
+  align-items: stretch;
+  padding: clamp(1.1rem, 2.6vh, 2rem) clamp(1.25rem, 4vw, 3rem) clamp(1rem, 2.6vh, 1.75rem)
+    clamp(1.25rem, 6vw, 5.5rem);
 }
 
 .nyq-home__top {
   width: 100%;
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   animation: nyq-fade var(--dur-slower) var(--ease-out) both;
 }
 
@@ -42,13 +43,13 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(0.85rem, 2vh, 1.35rem);
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: clamp(0.75rem, 1.8vh, 1.2rem);
   width: 100%;
-  max-width: 1000px;
-  text-align: center;
-  padding: clamp(2rem, 6vh, 4.5rem) 0 clamp(2.5rem, 7vh, 5rem);
+  max-width: 760px;
+  text-align: left;
+  padding: 0 0 clamp(1.25rem, 5vh, 3rem);
 }
 
 .nyq-home__center > * {
@@ -93,7 +94,7 @@
 .nyq-home__title {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: clamp(0.15rem, 0.8vw, 0.5rem);
   margin: 0;
 }
@@ -129,7 +130,7 @@
 .nyq-home__actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: clamp(0.6rem, 1.4vw, 1rem);
   margin-top: 0.3rem;
 }
@@ -144,7 +145,7 @@
 .nyq-home__meta {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 0.45rem 0.6rem;
   margin: 0.35rem 0 0;
   padding: 0;
@@ -165,7 +166,7 @@
 .nyq-home__links {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 0.8rem;
   flex-wrap: wrap;
   font-size: 0.9rem;
@@ -2297,6 +2298,33 @@
    ============================================================ */
 
 @media (max-width: 900px) {
+  .nyq-home {
+    align-items: center;
+    padding: clamp(1.1rem, 2.6vh, 2rem) clamp(1.1rem, 4vw, 3rem) clamp(1rem, 2.6vh, 1.75rem);
+  }
+
+  .nyq-home__top {
+    justify-content: center;
+  }
+
+  .nyq-home__center {
+    align-items: center;
+    justify-content: center;
+    max-width: 1000px;
+    text-align: center;
+    padding: clamp(2.5rem, 13vh, 5.5rem) 0 clamp(1.25rem, 2.5vh, 2rem);
+  }
+
+  .nyq-home__title {
+    align-items: center;
+  }
+
+  .nyq-home__actions,
+  .nyq-home__meta,
+  .nyq-home__links {
+    justify-content: center;
+  }
+
   .nyq-lobby {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2336,7 +2364,7 @@
   }
 
   .nyq-home__center {
-    padding: clamp(1.5rem, 4vh, 2.5rem) 0 clamp(2rem, 5vh, 3rem);
+    padding: clamp(2.5rem, 13vh, 5.5rem) 0 clamp(1rem, 2vh, 1.75rem);
   }
 }
 
