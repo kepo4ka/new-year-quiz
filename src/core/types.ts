@@ -71,6 +71,8 @@ export interface CountdownMsg {
   total: number;
   endsAt: number;
   phase: 'countdown';
+  /** Монотонный номер фазы: игрок игнорирует устаревшие сообщения. */
+  seq?: number;
 }
 export interface QuestionMsg {
   phase: 'question';
@@ -78,6 +80,7 @@ export interface QuestionMsg {
   total: number;
   question: PublicQuestion;
   endsAt: number;
+  seq?: number;
 }
 export interface RevealMsg {
   to?: string;
@@ -88,19 +91,27 @@ export interface RevealMsg {
   counts: number[];
   scores: ScoreRow[];
   mediaCredit?: string;
+  seq?: number;
 }
 export interface LeaderboardMsg {
   to?: string;
   index: number;
   total: number;
   scores: ScoreRow[];
+  seq?: number;
 }
 export interface PodiumMsg {
   to?: string;
   scores: ScoreRow[];
+  seq?: number;
 }
 export interface ClosedMsg {
   reason: string;
+}
+/** Ведущий шлёт раз в ~2 с: игрок видит, что связь жива, и замечает пропуск фазы. */
+export interface TickMsg {
+  seq: number;
+  ts: number;
 }
 
 /** Сообщение фазы от ведущего: отсчёт или вопрос. `to` — адресная доставка одному игроку. */
@@ -115,6 +126,12 @@ export interface JoinMsg {
   id: string;
   nickname: string;
   avatar: string;
+}
+/** Игрок потерял событие (свернул вкладку, моргнула сеть) и просит текущее состояние. */
+export interface SyncMsg {
+  id: string;
+  nickname?: string;
+  avatar?: string;
 }
 export interface AnswerMsg {
   id: string;

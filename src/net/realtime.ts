@@ -31,9 +31,22 @@ function getClient(): SupabaseClient {
   return client;
 }
 
+/**
+ * Жёстко пересоздать WebSocket клиента. Полумёртвое соединение (readyState open,
+ * но пакеты не ходят) иначе живёт до heartbeat-таймаута supabase-js — до 50 секунд.
+ */
+export async function resetRealtimeSocket(): Promise<void> {
+  if (!client) return;
+  try {
+    await client.realtime.disconnect();
+  } catch {
+    /* сокет уже закрыт */
+  }
+}
+
 /** События канала комнаты: одни шлёт ведущий, другие — игроки. */
-export const HOST_EVENTS = ['lobby', 'state', 'reveal', 'leaderboard', 'podium', 'closed'] as const;
-export const PLAYER_EVENTS = ['join', 'answer'] as const;
+export const HOST_EVENTS = ['lobby', 'state', 'reveal', 'leaderboard', 'podium', 'closed', 'tick'] as const;
+export const PLAYER_EVENTS = ['join', 'answer', 'sync'] as const;
 
 type Listener = (payload: unknown) => void;
 
@@ -47,6 +60,11 @@ export interface RoomTransport {
   connect(): Promise<void>;
   track(identity: RoomIdentity): Promise<unknown>;
   send(event: string, payload: unknown): void;
+  /**
+   * Отправка с подтверждением сервера: true — сервер принял сообщение за timeoutMs,
+   * false — канал не подключён или подтверждение не пришло (связь умерла, пора переподключаться).
+   */
+  sendAck(event: string, payload: unknown, timeoutMs?: number): Promise<boolean>;
   leave(): void;
 }
 
@@ -69,7 +87,8 @@ export class RoomChannel implements RoomTransport {
     const key = identity.role === 'host' ? 'host' : `p_${identity.id}`;
     const ch = getClient().channel(`quiz:${code}`, {
       config: {
-        broadcast: { self: false, ack: false },
+        // ack: true — сервер подтверждает каждую рассылку; по этому подтверждению ловим мёртвую связь
+        broadcast: { self: false, ack: true },
         presence: { key },
       },
     });
@@ -176,6 +195,19 @@ export class RoomChannel implements RoomTransport {
       void this.channel.send({ type: 'broadcast', event, payload });
     } catch (error) {
       console.error('Не удалось отправить', event, error);
+    }
+  }
+
+  sendAck(event: string, payload: unknown, timeoutMs = 2500): Promise<boolean> {
+    if (this.left || this._status !== 'joined') return Promise.resolve(false);
+    try {
+      const res = this.channel.send({ type: 'broadcast', event, payload }, { timeout: timeoutMs }) as unknown as Promise<string>;
+      return Promise.resolve(res).then(
+        (status) => status === 'ok',
+        () => false,
+      );
+    } catch {
+      return Promise.resolve(false);
     }
   }
 
@@ -328,6 +360,12 @@ export class LocalChannel implements RoomTransport {
   send(event: string, payload: unknown): void {
     if (this.closed || !this.channel) return;
     this.channel.postMessage({ event, payload, from: this.selfKey });
+  }
+
+  sendAck(event: string, payload: unknown): Promise<boolean> {
+    if (this.closed || !this.channel) return Promise.resolve(false);
+    this.channel.postMessage({ event, payload, from: this.selfKey });
+    return Promise.resolve(true);
   }
 
   leave(): void {

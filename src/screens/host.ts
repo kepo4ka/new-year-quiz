@@ -16,8 +16,10 @@ import type {
   RevealMsg,
   ScoreRow,
   StateMsg,
+  SyncMsg,
+  TickMsg,
 } from '../core/types';
-import { createRoomChannel, isRealtimeConfigured, type RoomIdentity, type RoomTransport } from '../net/realtime';
+import { createRoomChannel, isRealtimeConfigured, resetRealtimeSocket, type RoomIdentity, type RoomTransport } from '../net/realtime';
 import { clamp, esc, fmtScore, onClickAction, plural, qs } from '../ui/dom';
 import { mediaHtml } from '../ui/media';
 import { joinLink, qrSvg } from '../ui/qr';
@@ -29,6 +31,9 @@ const RING_C = 2 * Math.PI * 42;
 /** Автопереход: раскрытие -> табло -> следующий вопрос. Кнопки остаются для досрочного перехода. */
 const AUTO_REVEAL_MS = 8000;
 const AUTO_BOARD_MS = 7000;
+/** Тик «связь жива»: как часто шлём и сколько ждём подтверждения сервера. */
+const TICK_MS = 4000;
+const TICK_ACK_MS = 2500;
 
 type HostPhase = 'setup' | 'lobby' | 'countdown' | 'question' | 'reveal' | 'leaderboard' | 'podium' | 'error';
 
@@ -55,6 +60,10 @@ export function mountHost(root: HTMLElement): () => void {
     autoTimer: null as ReturnType<typeof setTimeout> | null,
     autoLabelTimer: null as number | null,
     countRaf: 0,
+    seq: 0,
+    tickTimer: null as number | null,
+    tickBusy: false,
+    reconnecting: false,
     stopCelebrate: null as null | (() => void),
     stopFireworks: null as null | (() => void),
     lobbySignature: '',
@@ -190,9 +199,76 @@ export function mountHost(root: HTMLElement): () => void {
       </div>`;
   }
 
+  /** Открыть (или переоткрыть) канал комнаты: подписка, обработчики, presence. */
+  async function openChannel(): Promise<void> {
+    const channel = createRoomChannel(state.code, { role: 'host' });
+    state.channel = channel;
+    channel.on<JoinMsg>('join', onJoin);
+    channel.on<AnswerMsg>('answer', onAnswer);
+    channel.on<SyncMsg>('sync', onSync);
+    channel.onPresence(onPresence);
+    let joined = false;
+    channel.onStatus((status) => {
+      if (status === 'joined') {
+        if (joined) resync();
+        joined = true;
+      }
+    });
+    await channel.connect();
+  }
+
+  /**
+   * Сторож связи: раз в 4 с шлём лёгкий тик с подтверждением.
+   * Игроки по нему видят, что связь жива; если подтверждение не пришло — канал умер,
+   * пересоздаём его и заново рассылаем текущую фазу.
+   */
+  function startTicker(): void {
+    stopTicker();
+    state.tickTimer = window.setInterval(() => {
+      void tick();
+    }, TICK_MS);
+  }
+
+  function stopTicker(): void {
+    if (state.tickTimer !== null) {
+      window.clearInterval(state.tickTimer);
+      state.tickTimer = null;
+    }
+  }
+
+  async function tick(): Promise<void> {
+    if (state.tickBusy || state.reconnecting || !state.channel) return;
+    if (state.phase === 'setup' || state.phase === 'error' || state.phase === 'podium') return;
+    state.tickBusy = true;
+    try {
+      const ok = await state.channel.sendAck('tick', { seq: state.seq, ts: Date.now() } satisfies TickMsg, TICK_ACK_MS);
+      if (!ok) await hardReconnect();
+    } finally {
+      state.tickBusy = false;
+    }
+  }
+
+  /** Пересоздать канал с нуля: старый мог «залипнуть» в joined, не получая и не отправляя сообщения. */
+  async function hardReconnect(): Promise<void> {
+    if (state.reconnecting || !state.code) return;
+    state.reconnecting = true;
+    try {
+      state.channel?.leave();
+      state.channel = null;
+      await resetRealtimeSocket();
+      await openChannel();
+      resync();
+    } catch {
+      /* не вышло — следующая попытка по тику */
+    } finally {
+      state.reconnecting = false;
+    }
+  }
+
   async function createRoom(): Promise<void> {
     if (!state.bank) return;
     clearTimers();
+    stopTicker();
     const playable = playableQuestions(state.bank);
     state.questions = playable.map((q) => (state.shuffleOptions ? shuffleQuestion(q) : q));
     state.code = makeRoomCode();
@@ -204,21 +280,8 @@ export function mountHost(root: HTMLElement): () => void {
       <div class="nyq-host__loading"><span class="nyq-spinner" aria-hidden="true"></span><p>Создаём комнату ${esc(state.code)}…</p></div>
     </section>`;
 
-    const channel = createRoomChannel(state.code, { role: 'host' });
-    state.channel = channel;
-    channel.on<JoinMsg>('join', onJoin);
-    channel.on<AnswerMsg>('answer', onAnswer);
-    channel.onPresence(onPresence);
-    let joined = false;
-    channel.onStatus((status) => {
-      if (status === 'joined') {
-        if (joined) resync();
-        joined = true;
-      }
-    });
-
     try {
-      await channel.connect();
+      await openChannel();
     } catch (error) {
       renderError(error instanceof Error ? error.message : 'Не удалось создать комнату');
       return;
@@ -227,10 +290,12 @@ export function mountHost(root: HTMLElement): () => void {
     sounds.unlock();
     sounds.join();
     renderLobby();
+    startTicker();
   }
 
   function renderError(message: string): void {
     clearTimers();
+    stopTicker();
     state.phase = 'error';
     root.innerHTML = `<section class="nyq-host nyq-host--error">${topbar()}
       <div class="nyq-card nyq-setup">
@@ -242,20 +307,21 @@ export function mountHost(root: HTMLElement): () => void {
     </section>`;
   }
 
-  function resync(): void {
-    if (!state.channel) return;
-    sendLobby();
-    if (state.phase === 'question' || state.phase === 'countdown') {
+  /** Рассылка текущей фазы (всем или одному игроку) с номером фазы seq. */
+  function sendCurrentPhaseTo(to?: string): void {
+    const total = state.questions.length;
+    const seq = state.seq;
+    if (state.phase === 'countdown') {
+      send('state', { phase: 'countdown', index: state.index, total, endsAt: state.endsAt, seq } satisfies StateMsg, to);
+    } else if (state.phase === 'question') {
       const q = state.questions[state.index];
-      if (state.phase === 'countdown') {
-        send('state', { phase: 'countdown', index: state.index, total: state.questions.length, endsAt: state.endsAt });
-      } else if (q) {
-        send('state', { phase: 'question', index: state.index, total: state.questions.length, question: toPublicQuestion(q), endsAt: state.endsAt });
+      if (q) {
+        send('state', { phase: 'question', index: state.index, total, question: toPublicQuestion(q), endsAt: state.endsAt, seq } satisfies StateMsg, to);
       }
     } else if (state.phase === 'reveal') {
       const q = state.questions[state.index];
       if (q) {
-        send('reveal', {
+        const payload: RevealMsg = {
           index: state.index,
           correct: q.correct,
           correctText: q.options[q.correct] ?? '',
@@ -263,13 +329,47 @@ export function mountHost(root: HTMLElement): () => void {
           counts: q.options.map(() => 0),
           scores: state.scores,
           mediaCredit: q.media.credit ?? '',
-        });
+          seq,
+        };
+        send('reveal', payload, to);
       }
     } else if (state.phase === 'leaderboard') {
-      send('leaderboard', { index: state.index, total: state.questions.length, scores: state.scores });
+      send('leaderboard', { index: state.index, total, scores: state.scores, seq } satisfies LeaderboardMsg, to);
     } else if (state.phase === 'podium') {
-      send('podium', { scores: state.scores });
+      send('podium', { scores: state.scores, seq } satisfies PodiumMsg, to);
     }
+  }
+
+  function resync(): void {
+    if (!state.channel) return;
+    sendLobby();
+    sendCurrentPhaseTo();
+  }
+
+  /** Адресное лобби: не шлём broadcast всем игрокам на каждый sync. */
+  function sendLobbyTo(playerId: string): void {
+    const msg: LobbyMsg = {
+      players: roster(),
+      total: state.questions.length,
+      title: state.bank?.meta.title ?? 'Новогодний квиз',
+      code: state.code,
+      phase: state.phase,
+      to: playerId,
+    };
+    send('lobby', msg);
+  }
+
+  /** Игрок просит синхронизацию (потерял событие: свернул вкладку, моргнула сеть). */
+  function onSync(msg: SyncMsg): void {
+    if (!msg || typeof msg.id !== 'string') return;
+    const player = state.players.get(msg.id);
+    if (!player) {
+      // ведущий не знает такого id (например, перезагрузился) — принимаем как обычный вход
+      onJoin({ id: msg.id, nickname: (msg.nickname ?? '').trim().slice(0, 16), avatar: msg.avatar ?? '❄️' });
+      return;
+    }
+    player.online = true;
+    resyncTo(player.id);
   }
 
   /* ---------- лобби ---------- */
@@ -382,37 +482,8 @@ export function mountHost(root: HTMLElement): () => void {
   }
 
   function resyncTo(playerId: string): void {
-    sendLobby();
-    const total = state.questions.length;
-    if (state.phase === 'countdown') {
-      send('state', { phase: 'countdown', index: state.index, total, endsAt: state.endsAt }, playerId);
-    } else if (state.phase === 'question') {
-      const q = state.questions[state.index];
-      if (q) {
-        send('state', { phase: 'question', index: state.index, total, question: toPublicQuestion(q), endsAt: state.endsAt }, playerId);
-      }
-    } else if (state.phase === 'reveal') {
-      const q = state.questions[state.index];
-      if (q) {
-        send(
-          'reveal',
-          {
-            index: state.index,
-            correct: q.correct,
-            correctText: q.options[q.correct] ?? '',
-            explanation: q.explanation ?? '',
-            counts: q.options.map(() => 0),
-            scores: state.scores,
-            mediaCredit: q.media.credit ?? '',
-          },
-          playerId,
-        );
-      }
-    } else if (state.phase === 'leaderboard') {
-      send('leaderboard', { index: state.index, total, scores: state.scores }, playerId);
-    } else if (state.phase === 'podium') {
-      send('podium', { scores: state.scores }, playerId);
-    }
+    sendLobbyTo(playerId);
+    sendCurrentPhaseTo(playerId);
   }
 
   function onPresence(metas: RoomIdentity[]): void {
@@ -595,8 +666,9 @@ export function mountHost(root: HTMLElement): () => void {
   function startCountdown(): void {
     clearTimers();
     state.phase = 'countdown';
+    state.seq += 1;
     state.endsAt = Date.now() + COUNTDOWN_MS;
-    const msg: StateMsg = { phase: 'countdown', index: state.index, total: state.questions.length, endsAt: state.endsAt };
+    const msg: StateMsg = { phase: 'countdown', index: state.index, total: state.questions.length, endsAt: state.endsAt, seq: state.seq };
     send('state', msg);
     renderCountdown();
     state.timer = setTimeout(() => {
@@ -610,6 +682,7 @@ export function mountHost(root: HTMLElement): () => void {
     const q = state.questions[state.index];
     if (!q) return;
     state.phase = 'question';
+    state.seq += 1;
     state.prevRanks.clear();
     state.prevScores.clear();
     for (const row of rankPlayers(roster())) {
@@ -627,6 +700,7 @@ export function mountHost(root: HTMLElement): () => void {
       total: state.questions.length,
       question: toPublicQuestion(q),
       endsAt: state.endsAt,
+      seq: state.seq,
     } satisfies StateMsg);
     sounds.whoosh();
     startTimerLoop();
@@ -654,6 +728,7 @@ export function mountHost(root: HTMLElement): () => void {
     state.deltas = deltas;
     state.scores = rankPlayers(roster(), deltas);
     state.phase = 'reveal';
+    state.seq += 1;
     renderReveal(q, counts);
     send('reveal', {
       index: state.index,
@@ -663,6 +738,7 @@ export function mountHost(root: HTMLElement): () => void {
       counts,
       scores: state.scores,
       mediaCredit: q.media.credit ?? '',
+      seq: state.seq,
     } satisfies RevealMsg);
     sounds.correct();
     burstAt(0.5, 0.35, 0.7);
@@ -763,8 +839,9 @@ export function mountHost(root: HTMLElement): () => void {
   function renderLeaderboard(): void {
     clearTimers();
     state.phase = 'leaderboard';
+    state.seq += 1;
     state.scores = rankPlayers(roster(), state.deltas);
-    const msg: LeaderboardMsg = { index: state.index, total: state.questions.length, scores: state.scores };
+    const msg: LeaderboardMsg = { index: state.index, total: state.questions.length, scores: state.scores, seq: state.seq };
     send('leaderboard', msg);
     const rows = state.scores.slice(0, 10);
     const maxScore = state.scores[0]?.score ?? 0;
@@ -807,8 +884,9 @@ export function mountHost(root: HTMLElement): () => void {
   function finishGame(): void {
     clearTimers();
     state.phase = 'podium';
+    state.seq += 1;
     state.scores = rankPlayers(roster(), state.deltas);
-    const msg: PodiumMsg = { scores: state.scores };
+    const msg: PodiumMsg = { scores: state.scores, seq: state.seq };
     send('podium', msg);
     const [first, second, third] = state.scores;
     const rest = state.scores.slice(3, 12);
@@ -885,6 +963,7 @@ export function mountHost(root: HTMLElement): () => void {
 
   function resetToSetup(): void {
     clearTimers();
+    stopTicker();
     stopFx();
     sounds.stopJingle();
     send('closed', { reason: 'Ведущий начал новую игру' });
@@ -977,6 +1056,7 @@ export function mountHost(root: HTMLElement): () => void {
 
   return () => {
     clearTimers();
+    stopTicker();
     stopFx();
     sounds.stopJingle();
     state.channel?.leave();
